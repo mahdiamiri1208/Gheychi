@@ -1,7 +1,8 @@
 "use client";
 
-import { Ban } from "lucide-react";
+import { Ban, Info } from "lucide-react";
 import type { FormEvent, ReactNode } from "react";
+import type { CancellationClassification } from "@/domain/types";
 import { Button } from "@/components/ui/Button";
 import { Dialog, DialogClose, DialogContent } from "@/components/ui/Dialog";
 import { Textarea } from "@/components/ui/Textarea";
@@ -12,6 +13,10 @@ export interface CancellationDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   appointmentSummary?: ReactNode;
+  classification?: CancellationClassification;
+  classificationDescription?: string;
+  noFeeNote?: string;
+  error?: string;
   requireReason?: boolean;
   pending?: boolean;
   onSubmit: (reason: string) => void;
@@ -21,6 +26,10 @@ export function CancellationDialog({
   open,
   onOpenChange,
   appointmentSummary,
+  classification,
+  classificationDescription,
+  noFeeNote,
+  error,
   requireReason = false,
   pending,
   onSubmit,
@@ -83,6 +92,42 @@ export function CancellationDialog({
               {messages.components.dialogs.cancellationDescription}
             </p>
           </div>
+          {classification ? (
+            <div
+              aria-live="polite"
+              className="space-y-3 rounded-2xl border border-indigo-100 bg-indigo-50 p-4 text-indigo-950"
+            >
+              <div className="flex items-start gap-3">
+                <Info aria-hidden="true" className="mt-0.5 size-5 shrink-0" />
+                <div>
+                  <p className="text-xs font-semibold text-indigo-700">
+                    {messages.customer.cancellationClassification}
+                  </p>
+                  <p className="mt-1 font-bold">
+                    {messages.statuses.cancellation[classification]}
+                  </p>
+                </div>
+              </div>
+              {classificationDescription ? (
+                <p className="text-sm leading-6 text-text-body">
+                  {classificationDescription}
+                </p>
+              ) : null}
+              {noFeeNote ? (
+                <p className="rounded-xl bg-surface p-3 text-xs leading-5 text-text-muted">
+                  {noFeeNote}
+                </p>
+              ) : null}
+            </div>
+          ) : null}
+          {error ? (
+            <p
+              role="alert"
+              className="text-sm font-medium leading-6 text-danger"
+            >
+              {error}
+            </p>
+          ) : null}
           {requireReason ? (
             <Textarea
               label={messages.components.dialogs.cancellationReason}

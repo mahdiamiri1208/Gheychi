@@ -1,84 +1,74 @@
-# Phase 1 Progress
+# Phase 2 Progress
 
 ## Completed
 
-- Bootstrapped Next.js 16 App Router with strict TypeScript, Tailwind CSS 4, ESLint, Prettier, Vitest, React Testing Library, Zustand persistence, Radix primitives, Sonner, Lucide, and self-hosted Vazirmatn.
-- Preserved the supplied master prompt and functional specification verbatim.
-- Added the premium indigo/RTL design system, logical-property lint gate, brand logo, generated app icons, and Open Graph image.
-- Implemented the UI primitive library and the lightweight shared components required by SPEC §45.
-- Implemented Persian digit/price/phone formatting, Jalali dates with Saturday-first weeks, and 30-minute time-grid helpers.
-- Implemented all Phase 1 pure domain policies with injected clocks and typed `Result` returns.
-- Added deterministic, interconnected mock data with 3 barbers, 6 customer profiles, 1 admin, 12 services, all appointment statuses, claims, ratings, no-show states, applications, blocked times, and historical confirmations.
-- Added server-safe public seed reads, persistence-neutral repositories, application services, a versioned client store, simulated session/clock, reset support, and dev tools.
-- Added public/auth/customer/barber/admin layouts, client route guards, return-to preservation, booking-intent storage, workspace switching, and all 32 routes from the SPEC route map.
-- Added Persian SEO metadata, canonical URLs, Open Graph/Twitter metadata, JSON-LD, sitemap, robots rules, and noindex handling.
-- Added styled `/403`, `/404`, loading, error, and not-found views.
-- Added the dev-only `/dev/design-system` showcase.
+- Replaced the public landing, discovery, and barber-profile placeholders with server-rendered pages and small client islands.
+- Added the indigo landing hero, five-step explanation, barber preview cards, barber promo banner, search/filter discovery, and complete public footer/navigation.
+- Added schedule-derived “today” hours everywhere barber cards or profile headers appear. Server labels use seed schedules at request/revalidate time; client labels refine from the persisted version-2 schedule and simulated clock. Default `workStartTime`/`workEndTime` are never used as public card hours.
+- Added barber service rows, 14-day Jalali date chips, duration-aware 30-minute time chips, closed/full states, mobile sticky price CTA, and booking-intent preservation.
+- Kept public SEO intact: server-rendered names/services/hours, Persian titles/descriptions, canonical/Open Graph/Twitter metadata, Organization/WebSite and HairSalon/BarberShop/BreadcrumbList JSON-LD, sitemap, robots, and no private phones, ratings, reviews, or blocked-time reasons.
+- Implemented phone login, six-digit OTP verification, resend countdown, profile completion, local unknown-account creation, role-aware post-auth routing, and booking resume.
+- OTP request/resend now respects the existing challenge cooldown instead of resetting it. Correct, incorrect, expired, attempts-exceeded, and resend-too-early scenarios use the simulated clock and central policy values.
+- Existing account roles are preserved during login. `CUSTOMER` is added only when a user explicitly completes customer-profile creation.
+- Implemented the customer shell dashboard with next/upcoming appointments, real action-required items, quick actions, and no financial/loyalty UI.
+- Implemented the six-step booking wizard: barber, service, date, time, review, success. It supports edit selection, cancellation, intent resume, domain availability revalidation, duplicate-submit protection, and slot-race recovery.
+- Customer-created appointments use `BOOKED / CUSTOMER / NOT_REQUIRED / customerAccepted=true` and immediately remove their slots from public availability.
+- Implemented appointment filters/cards/details, ownership checks, lifecycle progress, status-valid actions, and customer cancellation with automatic early/late/barber-delay classification.
+- Implemented editable customer display name, read-only verified phone/roles, workspace access, and sign-out. Sign-out clears booking/auth resume state.
+- Added custom simulated-clock advancement to the dev tools for reproducible OTP and cancellation boundary scenarios.
+- Saved the supplied layout reference at `docs/reference/mobile-mockup.webp` and used its pill navigation, chip selectors, service rows, search/filter, hero, and sticky CTA patterns without copying unsupported content.
 
-## Phase 1 fix pass
+## Tests added
 
-### Changed files
-
-- Canonical weekday/model/config: `src/domain/weekday.ts` (new), `src/domain/types.ts`, `src/config/app.ts`, `src/utils/jalali.ts`.
-- Calendar/localization: `src/components/ui/calendar/CalendarGrid.tsx`, `src/messages/fa.ts`.
-- Seed and persistence: `src/mocks/seed.ts`, `src/store/database.ts`.
-- Repositories: `src/repositories/schedule-access.ts`, `src/repositories/mock.ts`.
-- Services/policies: `src/services/repository-bundle.ts`, `src/services/barber-application.service.ts`, `src/services/schedule.service.ts`, `src/domain/policies/availability.ts`, `src/domain/policies/schedulePolicy.ts`, `src/domain/policies/shared.ts`.
-- Tests/fixtures: `src/domain/policies/test-fixtures.ts`, `src/utils/time-grid.test.ts`, `src/mocks/seed.test.ts`, `src/repositories/mock.test.ts`, `src/services/orchestration.test.ts`, `src/domain/policies/schedule-blocked-service-application.test.ts`, `src/domain/policies/availability-lifecycle.test.ts`, `src/components/brand/Logo.test.tsx` (new).
-- Production check/tooling: `scripts/check-production-dev-tools.mjs` (new), `package.json`.
-- Documentation: `docs/PROGRESS.md`, `docs/ASSUMPTIONS.md`.
-
-### New tests
-
-- Canonical Saturday/Sunday/Friday Jalali weekday mapping and labels.
-- Specific Jalali dates resolving to the correct barber schedule entries, including Friday and Saturday.
-- Complete-week validation, shuffled-week normalization, invalid weekdays, duplicate/missing days, and mixed barber ownership.
-- Friday-closed availability and rejection of another barber's schedule.
-- Barber approval seeding every day except Friday while leaving existing barber schedules unchanged.
-- Schedule ownership surviving barber array reordering and write operations.
-- All four `Logo` variants retaining a dark indigo plate.
-- Built production HTML contains neither the dev tools panel nor an accessible dev design-system page.
-
-### Cleanup confirmed
-
-- `src/domain/types.ts` has valid value/type enum patterns and no namespace-style workaround.
-- No `docs/*.md` file contains a machine-specific filesystem path or URI-based local file link.
-- Every rendered `Logo` variant owns a dark indigo plate, including workspace headers/sidebars on light surfaces.
-- Persisted demo data moved to version `2`; legacy positional schedules reset to the owned model.
+- Schedule-derived today labels, Friday closure, missing-schedule behavior, and client clock refinement.
+- Live availability UI integration: booked-slot removal, blocked-time changes, longer-service constraints, and closed days.
+- Booking service initialization, duplicate-slot races, and consecutive-slot requirements.
+- OTP cooldown, expiry, attempts lockout, role resolution, explicit customer-role enablement, and sign-out cleanup.
+- Booking wizard normal flow, intent resume, stale intent, race recovery, cancellation, and success persistence.
+- Appointment ownership denial and early/late cancellation classification through the UI.
+- Existing wizard/dashboard/domain/repository tests remain green.
 
 ## Validation
 
 - `npm run typecheck` — passed.
-- `npm run lint` — passed, including the physical-property grep gate.
-- `npm test` — passed: 11 test files, 112 tests.
+- `npm run lint` — passed, including the logical-property RTL gate.
+- `npm test` — passed: 22 test files, 149 tests.
+- `npm run format:check` — passed.
 - `npm run build` — passed.
-- Local route smoke test — all 31 Phase 1 product routes returned HTTP 200; `/404` intentionally returns HTTP 404.
-- Browser checks — unauthenticated redirect with `returnTo`, customer access to barber route denied, customer/barber/admin personas, dual-role workspace switching, public SEO/JSON-LD, private phone exclusion, clean console, and 390px/1024px responsive layouts.
-- Production checks — `/dev/design-system` renders the styled not-found state, dev tools are absent, metadata remains noindex, and the console is clean. `npm run check:production` also verifies the built HTML.
+- `npm run check:production` — passed.
+- Browser demo — visitor → public profile → service/date/time → login → OTP → new profile → resumed review → success → dashboard/list → details → early/late cancellation.
+- Browser availability — seeded appointment and blocked intervals remove slots; a newly booked `09:30` slot disappears from the public profile immediately.
+- Browser OTP — Persian-digit phone/OTP input, masked LTR phone, incorrect-code feedback, correct-code verification, and profile resume.
+- SEO output — real server-rendered content, correct titles/canonical/robots, expected JSON-LD types, no aggregate ratings/reviews/phones, generated sitemap and robots.
+- Responsive — actual 360px Chromium emulation for home, discovery, profile, login, dashboard, booking, appointments, details, and customer profile: `dir=rtl`, one `h1`, no horizontal overflow, floating pill navigation on customer routes, and sticky public CTA.
+- Desktop browser screenshots and console checks — clean after adding priority to workspace header logos.
 - Validation screenshots are stored under `docs/reference/`.
 
 ## Deferred
 
-- Product feature screens and interactions intentionally remain placeholders until Phases 2–5.
-- Real backend/API integration, SMS delivery, payments, and other excluded/future features are not implemented.
-- Playwright end-to-end automation is deferred to Phase 6; Phase 1 used unit tests plus manual browser validation.
+- Reschedule, claims workflows, no-show responses, ratings, historical confirmation, barber applications, and barber/admin workspaces remain out of scope.
+- Real backend/API integration, SMS delivery, payments, wallet/loyalty, and other future/excluded features remain unimplemented.
+- Playwright automation remains deferred to Phase 6; Phase 2 used Vitest/RTL plus manual browser and Chromium viewport validation.
 
 ## How to demo
 
 1. Run `npm install` and `npm run dev`.
-2. Open `/dev/design-system` to inspect tokens, primitives, badges, states, dialogs, calendars, and responsive navigation.
-3. Open the «ابزارهای نمونه» panel to switch customer, barber, admin, or dual-role accounts.
-4. Use «رفتن به زمان نمونه» for deterministic appointment scenarios, then open the scenario links.
-5. Visit `/customer/dashboard`, `/barber/dashboard`, and `/admin/dashboard`; try a role mismatch to see the styled access-denied state.
-6. Use «بازنشانی داده‌های نمونه» to restore the seed data.
+2. Open `/barbers/barber-arman`, choose a service, an open Jalali date, and a time.
+3. Use a new phone such as `09123456789`; OTP is `123456`. Create a display name and continue.
+4. The wizard resumes at review with the original service/date/time. Confirm booking and open the success reference.
+5. Check `/customer/dashboard` and `/customer/appointments`; the new appointment appears and its slot is gone from public availability.
+6. Open appointment details and cancel. Use «ابزارهای نمونه» → «رفتن به زمان نمونه» and «پرش با مقدار دلخواه» to move near/far from the appointment and observe `CUSTOMER_EARLY` versus `CUSTOMER_LATE`.
+7. OTP scenarios: use a wrong code five times for lockout, «عبور از مهلت ارسال دوباره» for cooldown expiry, and «انقضای کد» for expiry.
+8. Use «بازنشانی داده‌های نمونه» to restore the seed state.
 
 ## Assets
 
-- Found and preserved: supplied rose-gold «Gheychi» logo at `public/brand/logo.png`.
-- Not supplied: separate mobile UI mockup. The written layout guidance in Master §4 was used instead.
-- Generated: scissors SVG favicon/source mark, 192px and 512px PNG app icons, and a 1200×630 Open Graph image.
+- Found and preserved: supplied rose-gold logo at `public/brand/logo.png`.
+- Found in Phase 2: supplied mobile mockup saved at `docs/reference/mobile-mockup.webp`.
+- Generated in Phase 1: scissors favicon/source mark, app icons, and Open Graph image.
 
 ## Known issues
 
 - No blocking issues. The default canonical origin is `http://localhost:3000`; set `NEXT_PUBLIC_SITE_URL` before deployment.
-- Demo data is fixed around 2026-11-28. Use the demo-clock jump for stable scenario timing.
+- Demo data is anchored to `2026-11-28`. Use the dev clock for deterministic availability and cancellation scenarios.
+- Public discovery intentionally supports name search only; no location, distance, rating, or category filters are fabricated.

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { RoutePlaceholder } from "@/components/shared/RoutePlaceholder";
+import { LoginForm } from "@/features/auth/LoginForm";
 import { messages } from "@/messages/fa";
 import { createNoindexMetadata } from "../../../seo";
 
@@ -11,12 +11,5 @@ export function generateMetadata(): Metadata {
 }
 
 export default function LoginPage() {
-  return (
-    <main id="main-content">
-      <RoutePlaceholder
-        title={messages.auth.loginTitle}
-        description={messages.auth.loginDescription}
-      />
-    </main>
-  );
+  return <LoginForm />;
 }

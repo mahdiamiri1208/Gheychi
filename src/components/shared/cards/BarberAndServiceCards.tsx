@@ -1,5 +1,6 @@
 import { ArrowLeft, Check, Clock3, Scissors } from "lucide-react";
 import Link from "next/link";
+import type { ReactNode } from "react";
 import type { Barber, Service } from "@/domain/types";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
@@ -7,12 +8,13 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/Card";
 import { routes } from "@/config/routes";
 import { messages } from "@/messages/fa";
 import { cn } from "@/utils/cn";
-import { formatDuration, formatPrice, toPersianDigits } from "@/utils/persian";
+import { formatDuration, formatPrice } from "@/utils/persian";
 
 export interface BarberCardProps {
   barber: Pick<Barber, "id" | "name"> &
     Partial<Pick<Barber, "workStartTime" | "workEndTime">>;
   hoursLabel?: string;
+  hoursNode?: ReactNode;
   services?: readonly Pick<Service, "id" | "name">[];
   onViewProfile?: () => void;
   onBook?: () => void;
@@ -32,17 +34,13 @@ function initials(name: string) {
 export function BarberCard({
   barber,
   hoursLabel,
+  hoursNode,
   services = [],
   onViewProfile,
   onBook,
   href,
   className,
 }: BarberCardProps) {
-  const defaultHours =
-    barber.workStartTime && barber.workEndTime
-      ? `${toPersianDigits(barber.workStartTime)} ${messages.components.time.to} ${toPersianDigits(barber.workEndTime)}`
-      : undefined;
-
   return (
     <Card
       className={cn(
@@ -59,12 +57,13 @@ export function BarberCard({
         </div>
         <div className="min-w-0 flex-1">
           <CardTitle className="truncate text-lg">{barber.name}</CardTitle>
-          {(hoursLabel ?? defaultHours) ? (
-            <p className="mt-1 flex items-center gap-1.5 text-xs leading-5 text-text-muted">
-              <Clock3 aria-hidden="true" className="size-4 shrink-0" />
-              <span>{hoursLabel ?? defaultHours}</span>
-            </p>
-          ) : null}
+          {hoursNode ??
+            (hoursLabel ? (
+              <p className="mt-1 flex items-center gap-1.5 text-xs leading-5 text-text-muted">
+                <Clock3 aria-hidden="true" className="size-4 shrink-0" />
+                <span>{hoursLabel}</span>
+              </p>
+            ) : null)}
         </div>
         <Scissors
           aria-hidden="true"

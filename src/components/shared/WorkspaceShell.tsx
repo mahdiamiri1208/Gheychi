@@ -124,7 +124,7 @@ export function WorkspaceShell({
         )}
         <div className="min-w-0 flex-1">
           <header className="mb-5 flex items-center justify-between gap-3 rounded-3xl border border-indigo-100 bg-surface p-3 shadow-soft sm:mb-7 sm:p-4 lg:hidden">
-            <Logo href={roleHome[role]} />
+            <Logo href={roleHome[role]} priority />
             <div className="flex min-w-0 items-center gap-2">
               <div className="hidden sm:block">{switcher}</div>
               {accountMenu}

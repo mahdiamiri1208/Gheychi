@@ -49,6 +49,7 @@ describe("application service orchestration", () => {
   it("persists OTP attempts, enforces resend cooldown, and consumes a verified challenge", () => {
     const { client, services, setNow } = setup();
     const phone = "09121000001";
+    client.auth.deleteOtpChallenge(phone);
 
     const requested = unwrap(services.auth.requestOtp("+98 912 100 0001"));
     expect(requested.phone).toBe(phone);

@@ -1,11 +1,17 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import { EmptyState } from "@/components/shared";
-import { RoutePlaceholder } from "@/components/shared/RoutePlaceholder";
-import { routes } from "@/config/routes";
 import { messages } from "@/messages/fa";
+import { routes } from "@/config/routes";
 import { createSeedRepository } from "@/repositories/public-seed";
+import { todayHoursLabel } from "@/utils/schedule";
 import { createPublicMetadata } from "../../seo";
+import { BarberDiscovery } from "@/features/discovery/BarberDiscovery";
+import type { PublicBarberCardData } from "@/features/discovery/types";
+
+export const revalidate = 3600;
+
+interface BarbersPageProps {
+  searchParams: Promise<{ q?: string | string[] }>;
+}
 
 export function generateMetadata(): Metadata {
   return createPublicMetadata({
@@ -15,39 +21,36 @@ export function generateMetadata(): Metadata {
   });
 }
 
-export default function BarbersPage() {
-  const barbers = createSeedRepository().listBarbers();
+export default async function BarbersPage({ searchParams }: BarbersPageProps) {
+  const params = await searchParams;
+  const initialQuery = typeof params.q === "string" ? params.q : "";
+  const repository = createSeedRepository();
+  const now = new Date();
+  const barbers: PublicBarberCardData[] = repository
+    .listBarbers()
+    .map((barber) => {
+      const schedule = repository.listSchedules(barber.id);
+      return {
+        barber,
+        schedule,
+        services: repository.listServices(barber.id),
+        initialHoursLabel: todayHoursLabel(schedule, now),
+      };
+    });
 
   return (
     <div className="container-page space-y-8 py-10 sm:py-14">
-      <RoutePlaceholder
-        title={messages.nav.barbers}
-        description={messages.routes.barbers.description}
+      <header className="max-w-2xl space-y-3">
+        <h1 className="text-3xl font-bold">{messages.public.discoveryTitle}</h1>
+        <p className="text-sm leading-7 text-text-muted sm:text-base">
+          {messages.public.discoveryDescription}
+        </p>
+      </header>
+      <BarberDiscovery
+        key={initialQuery}
+        barbers={barbers}
+        initialQuery={initialQuery}
       />
-      <section aria-labelledby="public-barbers-title" className="space-y-4">
-        <h2 id="public-barbers-title" className="text-xl font-bold">
-          {messages.nav.barbers}
-        </h2>
-        {barbers.length ? (
-          <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {barbers.map((barber) => (
-              <li key={barber.id}>
-                <Link
-                  href={routes.barberProfile(barber.id)}
-                  className="surface-card flex min-h-24 items-center px-5 py-4 font-bold text-text-strong transition-colors hover:border-indigo-300"
-                >
-                  {barber.name}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <EmptyState
-            title={messages.empty.noBarbers}
-            description={messages.empty.noBarbersDescription}
-          />
-        )}
-      </section>
     </div>
   );
 }

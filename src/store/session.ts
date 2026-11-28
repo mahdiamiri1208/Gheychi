@@ -6,6 +6,7 @@ import { DEMO_STORE_VERSION } from "@/config/app";
 import { Role, type MockSession } from "@/domain/types";
 import { useDemoDatabaseStore } from "./database";
 import { persistedJsonStorage } from "./persistence";
+import { clearAuthSessionStorage } from "@/utils/auth-intent";
 
 interface SessionStore {
   session: MockSession | null;
@@ -51,7 +52,10 @@ export const useSessionStore = create<SessionStore>()(
         if (!user) return;
         set({ session: { ...current, activeSessionRoles: [...user.roles] } });
       },
-      signOut: () => set({ session: null }),
+      signOut: () => {
+        clearAuthSessionStorage();
+        set({ session: null });
+      },
     }),
     {
       name: "gheychi-session",

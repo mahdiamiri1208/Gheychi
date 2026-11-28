@@ -19,7 +19,14 @@ export class AuthService {
   ) {}
 
   requestOtp(phone: string): Result<OtpChallenge> {
-    const challenge = createOtpChallenge(phone, this.now());
+    const normalizedPhone = normalizePhone(phone);
+    if (!normalizedPhone) return err("INVALID_PHONE");
+
+    const existing = this.repositories.auth.getOtpChallenge(normalizedPhone);
+    if (!existing.ok) return existing;
+    if (existing.value) return this.resendOtp(normalizedPhone);
+
+    const challenge = createOtpChallenge(normalizedPhone, this.now());
     if (!challenge.ok) return challenge;
     return this.repositories.auth.putOtpChallenge(challenge.value);
   }

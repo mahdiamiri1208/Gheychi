@@ -7,6 +7,10 @@ export interface BookingIntent {
 
 const intentKey = "gheychi-booking-intent";
 const returnKey = "gheychi-auth-return";
+const authPhoneKey = "gheychi-auth-phone";
+const lastBookingKey = "gheychi-last-booking";
+
+export const LAST_BOOKING_STORAGE_KEY = lastBookingKey;
 
 export function saveBookingIntent(intent: BookingIntent): void {
   if (typeof window === "undefined") return;
@@ -47,4 +51,16 @@ export function clearReturnTo(): void {
 export function safeReturnTo(path: string | null): string {
   if (!path || !path.startsWith("/") || path.startsWith("//")) return "/";
   return path;
+}
+
+export function clearAuthSessionStorage(): void {
+  if (typeof window === "undefined") return;
+  try {
+    window.sessionStorage.removeItem(intentKey);
+    window.sessionStorage.removeItem(returnKey);
+    window.sessionStorage.removeItem(authPhoneKey);
+    window.sessionStorage.removeItem(lastBookingKey);
+  } catch {
+    // Session storage can be unavailable in hardened browser contexts.
+  }
 }

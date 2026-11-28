@@ -1,9 +1,15 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
-import { RoutePlaceholder } from "@/components/shared/RoutePlaceholder";
+import { ArrowRight, Scissors } from "lucide-react";
+import { TodayHours } from "@/components/shared/TodayHours";
 import { routes } from "@/config/routes";
 import { messages } from "@/messages/fa";
 import { createSeedRepository } from "@/repositories/public-seed";
+import { todayHoursLabel } from "@/utils/schedule";
+import { isoInTehran } from "@/utils/time";
+import { BookingIsland } from "@/features/discovery/BookingIsland";
+import { PublicBarberCard } from "@/features/discovery/PublicBarberCard";
 import { JsonLd } from "../../../JsonLd";
 import { createNoindexMetadata, createPublicMetadata } from "../../../seo";
 import { createBarberStructuredData } from "../../structured-data";
@@ -35,7 +41,7 @@ export async function generateMetadata({
   }
 
   return createPublicMetadata({
-    title: `${barber.name} | ${messages.routes.barber.title}`,
+    title: messages.routes.barber.titleTemplate.replace("{name}", barber.name),
     description: messages.routes.barber.description,
     path: routes.barberProfile(barber.id),
   });
@@ -43,17 +49,103 @@ export async function generateMetadata({
 
 export default async function PublicBarberPage({ params }: BarberPageProps) {
   const { barberId } = await params;
-  const barber = createSeedRepository().getBarberById(barberId);
+  const repository = createSeedRepository();
+  const barber = repository.getBarberById(barberId);
 
   if (!barber) notFound();
 
+  const schedule = repository.listSchedules(barberId);
+  const services = repository.listServices(barberId);
+  const now = new Date();
+  const hoursLabel = todayHoursLabel(schedule, now);
+  const initialToday = isoInTehran(now).slice(0, 10);
+  const relatedBarbers = repository
+    .listBarbers()
+    .filter((candidate) => candidate.id !== barber.id);
+
   return (
-    <div className="container-page py-10 sm:py-14">
+    <div className="container-page space-y-10 py-8 pb-28 sm:py-12 md:pb-12">
       <JsonLd data={createBarberStructuredData(barber)} />
-      <RoutePlaceholder
-        title={barber.name}
-        description={messages.routes.barber.description}
+      <nav
+        aria-label={messages.public.breadcrumb}
+        className="flex min-h-11 items-center text-xs text-text-muted"
+      >
+        <Link
+          href={routes.barbers}
+          className="inline-flex items-center gap-1 hover:text-indigo-700"
+        >
+          <ArrowRight aria-hidden="true" className="size-4" />
+          {messages.nav.barbers}
+        </Link>
+      </nav>
+
+      <header className="surface-card flex flex-col gap-5 p-5 sm:flex-row sm:items-center sm:p-7">
+        <div
+          aria-hidden="true"
+          className="inline-flex size-20 shrink-0 items-center justify-center rounded-3xl bg-indigo-100 text-2xl font-bold text-indigo-900"
+        >
+          {barber.name
+            .split(/\s+/)
+            .slice(0, 2)
+            .map((part) => part[0])
+            .join(" ")}
+        </div>
+        <div className="min-w-0 flex-1 space-y-2">
+          <div className="flex items-center gap-2 text-peach-500">
+            <Scissors aria-hidden="true" className="size-5" />
+            <span className="text-xs font-semibold text-indigo-700">
+              {messages.nav.barber}
+            </span>
+          </div>
+          <h1 className="text-2xl font-bold sm:text-3xl">{barber.name}</h1>
+          <TodayHours
+            barberId={barber.id}
+            initialSchedule={schedule}
+            initialLabel={hoursLabel}
+          />
+          <p className="max-w-2xl text-sm leading-7 text-text-muted">
+            {messages.routes.barber.description}
+          </p>
+        </div>
+      </header>
+
+      <BookingIsland
+        barberId={barber.id}
+        services={services}
+        initialToday={initialToday}
       />
+
+      {relatedBarbers.length ? (
+        <section aria-labelledby="other-barbers-title" className="space-y-4">
+          <h2 id="other-barbers-title" className="text-xl font-bold">
+            {messages.public.previewTitle}
+          </h2>
+          <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {relatedBarbers.map((candidate) => {
+              const candidateSchedule = repository.listSchedules(candidate.id);
+              return (
+                <li key={candidate.id}>
+                  <PublicBarberCard
+                    data={{
+                      barber: candidate,
+                      schedule: candidateSchedule,
+                      services: repository.listServices(candidate.id),
+                      initialHoursLabel: todayHoursLabel(
+                        candidateSchedule,
+                        now,
+                      ),
+                    }}
+                    initialHoursLabel={todayHoursLabel(
+                      candidateSchedule,
+                      new Date(),
+                    )}
+                  />
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      ) : null}
     </div>
   );
 }

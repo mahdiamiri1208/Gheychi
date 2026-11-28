@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ConfirmationDialog } from "@/components/shared";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
+import { Input } from "@/components/ui/Input";
 import { Select } from "@/components/ui/Select";
 import { DEMO_SCENARIOS } from "@/mocks/scenarios";
 import { appConfig } from "@/config/app";
@@ -13,7 +14,7 @@ import { Role } from "@/domain/types";
 import { messages } from "@/messages/fa";
 import { useHydrated } from "@/hooks/useHydrated";
 import { formatJalaliDate } from "@/utils/jalali";
-import { toPersianDigits } from "@/utils/persian";
+import { toLatinDigits, toPersianDigits } from "@/utils/persian";
 import { useClockStore } from "@/store/clock";
 import { useDemoDatabaseStore } from "@/store/database";
 import { useSessionStore } from "@/store/session";
@@ -41,6 +42,10 @@ export function DevToolsPanel() {
   const resetToReal = useClockStore((state) => state.resetToReal);
   const advanceMinutes = useClockStore((state) => state.advanceMinutes);
   const [confirmReset, setConfirmReset] = useState(false);
+  const [customMinutes, setCustomMinutes] = useState("60");
+  const parsedCustomMinutes = Number(toLatinDigits(customMinutes));
+  const customAdvanceValid =
+    Number.isInteger(parsedCustomMinutes) && parsedCustomMinutes > 0;
 
   if (!appConfig.devTools || !hydrated) return null;
   const activeUser = database.users.find((user) => user.id === session?.userId);
@@ -194,6 +199,27 @@ export function DevToolsPanel() {
                   withArrow={false}
                 >
                   {messages.dev.resetClock}
+                </Button>
+              </div>
+              <div className="mt-3 space-y-2 border-t border-indigo-100 pt-3">
+                <Input
+                  label={messages.dev.customMinutes}
+                  value={customMinutes}
+                  onChange={(event) => setCustomMinutes(event.target.value)}
+                  inputMode="numeric"
+                  dir="ltr"
+                  className="text-start tabular-nums"
+                />
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="soft"
+                  fullWidth
+                  disabled={!customAdvanceValid}
+                  onClick={() => advanceMinutes(parsedCustomMinutes)}
+                  withArrow={false}
+                >
+                  {messages.dev.customAdvance}
                 </Button>
               </div>
             </div>

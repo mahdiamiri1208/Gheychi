@@ -137,7 +137,7 @@ export function WorkspaceSidebar({
   return (
     <aside className={cn("hidden w-72 shrink-0 lg:block", className)}>
       <div className="sticky top-6 space-y-6 rounded-3xl border border-indigo-100 bg-surface p-4 shadow-soft">
-        <Logo href={resolvedItems[0]?.href ?? routes.home} />
+        <Logo href={resolvedItems[0]?.href ?? routes.home} priority />
         {headerSlot}
         <nav
           aria-label={messages.components.navigation.workspace}

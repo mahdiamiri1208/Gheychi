@@ -44,7 +44,7 @@ export function AppointmentCard({
           <p className="text-xs font-medium text-text-muted">
             {messages.components.appointment.reference}
           </p>
-          <p className="mt-1 truncate font-bold text-text-strong">
+          <p className="mt-1 break-all font-bold text-text-strong">
             {toPersianDigits(appointment.id)}
           </p>
         </div>

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { RequireSession } from "@/components/shared/RequireSession";
-import { RoutePlaceholder } from "@/components/shared/RoutePlaceholder";
+import { Role } from "@/domain/types";
+import { CompleteProfileForm } from "@/features/auth/CompleteProfileForm";
 import { messages } from "@/messages/fa";
 import { createNoindexMetadata } from "../../../seo";
 
@@ -13,13 +14,8 @@ export function generateMetadata(): Metadata {
 
 export default function CompleteProfilePage() {
   return (
-    <RequireSession>
-      <main id="main-content">
-        <RoutePlaceholder
-          title={messages.auth.completeProfileTitle}
-          description={messages.auth.completeProfileDescription}
-        />
-      </main>
+    <RequireSession role={Role.CUSTOMER}>
+      <CompleteProfileForm />
     </RequireSession>
   );
 }

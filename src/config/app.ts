@@ -14,6 +14,7 @@ export const appConfig = {
   siteUrl: process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000",
   demoToday: DEMO_TODAY,
   demoNow: DEMO_NOW,
+  bookingWindowDays: 14,
   devTools:
     process.env.NEXT_PUBLIC_DEV_TOOLS === "true" ||
     process.env.NODE_ENV === "development",

@@ -1,4 +1,4 @@
-import { RoutePlaceholder } from "@/components/shared/RoutePlaceholder";
+import { CustomerProfileView } from "@/features/customer/profile/CustomerProfileView";
 import { messages } from "@/messages/fa";
 import { createNoindexMetadata } from "../../seo";
 
@@ -7,10 +7,5 @@ export const metadata = createNoindexMetadata({
 });
 
 export default function CustomerProfilePage() {
-  return (
-    <RoutePlaceholder
-      title={messages.nav.customerProfile}
-      description={messages.foundation.phasePlaceholderDescription}
-    />
-  );
+  return <CustomerProfileView />;
 }

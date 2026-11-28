@@ -1,4 +1,4 @@
-import { RoutePlaceholder } from "@/components/shared/RoutePlaceholder";
+import { CustomerDashboard } from "@/features/customer/dashboard/CustomerDashboard";
 import { messages } from "@/messages/fa";
 import { createNoindexMetadata } from "../../seo";
 
@@ -8,10 +8,5 @@ export const metadata = createNoindexMetadata({
 });
 
 export default function CustomerDashboardPage() {
-  return (
-    <RoutePlaceholder
-      title={messages.nav.customerDashboard}
-      description={messages.routes.customerDashboard.description}
-    />
-  );
+  return <CustomerDashboard />;
 }
