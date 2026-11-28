@@ -11,6 +11,7 @@ import {
   type BlockedTime,
   type ClaimStatus,
   type Customer,
+  type HistoricalConfirmation,
   type NoShowReport,
   type NoShowReviewStatus,
   type OtpChallenge,
@@ -161,6 +162,13 @@ export interface NoShowReviewRepository {
     reportId: string,
     review: Pick<NoShowReport, "status" | "respondedAt">,
   ): Result<NoShowReport>;
+}
+
+export interface HistoricalConfirmationRepository {
+  getByAppointmentId(
+    appointmentId: string,
+  ): Result<HistoricalConfirmation | null>;
+  put(confirmation: HistoricalConfirmation): Result<HistoricalConfirmation>;
 }
 
 export type PublicBarber = Omit<Barber, "phone">;

@@ -702,6 +702,42 @@ export function createSeedDatabase(): DemoDatabase {
       time: "11:00",
       customerId: DEMO_IDS.customers.dualBarber,
     }),
+    makeAppointment({
+      id: DEMO_IDS.appointments.bookedDelayRemedy,
+      barberId: DEMO_IDS.barbers.bardia,
+      serviceId: DEMO_IDS.services.bardiaHair,
+      date: dates.today,
+      time: "10:30",
+      customerId: DEMO_IDS.customers.customer1,
+      delayMinutes: 20,
+    }),
+    makeAppointment({
+      id: DEMO_IDS.appointments.normalReschedule,
+      barberId: DEMO_IDS.barbers.arman,
+      serviceId: DEMO_IDS.services.armanHair,
+      date: dates.today,
+      time: "12:30",
+      customerId: DEMO_IDS.customers.customer2,
+    }),
+    makeAppointment({
+      id: DEMO_IDS.appointments.noShowAcceptedBooked,
+      barberId: DEMO_IDS.barbers.arman,
+      serviceId: DEMO_IDS.services.armanHair,
+      date: dates.today,
+      time: "11:00",
+      customerId: DEMO_IDS.customers.customer3,
+    }),
+    makeAppointment({
+      id: DEMO_IDS.appointments.noShowGuestBooked,
+      barberId: DEMO_IDS.barbers.arman,
+      serviceId: DEMO_IDS.services.armanHair,
+      date: dates.today,
+      time: "13:00",
+      guestName: "رها شایان",
+      guestPhone: "09121000021",
+      bookingSource: BookingSource.BARBER,
+      customerAccepted: false,
+    }),
   ];
 
   const internalOverrides: Record<
@@ -794,6 +830,29 @@ export function createSeedDatabase(): DemoDatabase {
     },
     [DEMO_IDS.appointments.upcomingDualCustomer]: {
       rescheduleAvailable: true,
+    },
+    [DEMO_IDS.appointments.bookedDelayRemedy]: {
+      rescheduleAvailable: true,
+      barberDelayRemedyAvailable: true,
+      maximumAnnouncedDelay: 20,
+      noShowDeadline: tehranIso(dates.today, "11:05"),
+      delayHistory: [
+        {
+          at: tehranIso(dates.today, "09:55"),
+          delayMinutes: 20,
+          action: "ANNOUNCED",
+        },
+      ],
+    },
+    [DEMO_IDS.appointments.normalReschedule]: {
+      rescheduleAvailable: true,
+      rescheduleAllowanceRemaining: policy.RESCHEDULE_ALLOWANCE,
+    },
+    [DEMO_IDS.appointments.noShowAcceptedBooked]: {
+      noShowDeadline: tehranIso(dates.today, "11:15"),
+    },
+    [DEMO_IDS.appointments.noShowGuestBooked]: {
+      noShowDeadline: tehranIso(dates.today, "13:15"),
     },
   };
 

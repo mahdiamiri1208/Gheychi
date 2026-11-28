@@ -1,10 +1,17 @@
 import {
+  getRatingEligibility,
   submitAppointmentRating,
   type RatingDecision,
 } from "@/domain/policies";
 import { err, ok, type Result } from "@/domain/result";
-import type { AppointmentRating, RaterType } from "@/domain/types";
-import { loadAppointment } from "./appointment-state";
+import type {
+  AppointmentRating,
+  Barber,
+  Customer,
+  RaterType,
+  User,
+} from "@/domain/types";
+import { loadAppointment, type AppointmentRecord } from "./appointment-state";
 import type {
   ServiceClock,
   ServiceRepositoryBundle,
@@ -15,6 +22,15 @@ export interface SubmitRatingInput {
   raterId: string;
   raterType: RaterType;
   rating: number;
+}
+
+interface RatingContext {
+  record: AppointmentRecord;
+  rater: User;
+  customer: Customer | null;
+  customerUser: User | null;
+  barber: Barber | null;
+  existingRatings: AppointmentRating[];
 }
 
 export class RatingService {
@@ -38,7 +54,69 @@ export class RatingService {
     return this.repositories.ratings.listByAppointmentId(appointmentId);
   }
 
+  eligibility(input: Omit<SubmitRatingInput, "rating">): Result<void> {
+    const context = this.loadContext(input);
+    if (!context.ok) return context;
+
+    const ownership = this.verifyOwnership(input, context.value);
+    if (!ownership.ok) return ownership;
+
+    return getRatingEligibility({
+      appointment: context.value.record.appointment,
+      internalState: context.value.record.internalState,
+      raterType: input.raterType,
+      rater: context.value.rater,
+      customerUser: context.value.customerUser,
+      customer: context.value.customer,
+      barber: context.value.barber,
+      existingRatings: context.value.existingRatings,
+      now: this.now(),
+    });
+  }
+
   submit(input: SubmitRatingInput): Result<RatingDecision> {
+    const context = this.loadContext(input);
+    if (!context.ok) return context;
+
+    const ownership = this.verifyOwnership(input, context.value);
+    if (!ownership.ok) return ownership;
+
+    const decision = submitAppointmentRating({
+      appointment: context.value.record.appointment,
+      internalState: context.value.record.internalState,
+      raterType: input.raterType,
+      rating: input.rating,
+      rater: context.value.rater,
+      customerUser: context.value.customerUser,
+      customer: context.value.customer,
+      barber: context.value.barber,
+      existingRatings: context.value.existingRatings,
+      now: this.now(),
+    });
+    if (!decision.ok) return decision;
+
+    const state = this.repositories.appointments.saveInternalState(
+      decision.value.internalState,
+    );
+    if (!state.ok) return state;
+
+    const rating = this.repositories.ratings.create(decision.value.rating);
+    if (!rating.ok) {
+      this.repositories.appointments.saveInternalState(
+        context.value.record.internalState,
+      );
+      return rating;
+    }
+
+    return ok({
+      rating: rating.value,
+      internalState: state.value,
+    });
+  }
+
+  private loadContext(
+    input: Omit<SubmitRatingInput, "rating">,
+  ): Result<RatingContext> {
     const record = loadAppointment(this.repositories, input.appointmentId);
     if (!record.ok) return record;
 
@@ -66,36 +144,42 @@ export class RatingService {
     );
     if (!existingRatings.ok) return existingRatings;
 
-    const decision = submitAppointmentRating({
-      appointment: record.value.appointment,
-      internalState: record.value.internalState,
-      raterType: input.raterType,
-      rating: input.rating,
+    return ok({
+      record: record.value,
       rater: rater.value,
-      customerUser: customerUserResult.value,
       customer: customerResult.value,
+      customerUser: customerUserResult.value,
       barber: barber.value,
       existingRatings: existingRatings.value,
-      now: this.now(),
     });
-    if (!decision.ok) return decision;
+  }
 
-    const state = this.repositories.appointments.saveInternalState(
-      decision.value.internalState,
-    );
-    if (!state.ok) return state;
-
-    const rating = this.repositories.ratings.create(decision.value.rating);
-    if (!rating.ok) {
-      this.repositories.appointments.saveInternalState(
-        record.value.internalState,
-      );
-      return rating;
+  private verifyOwnership(
+    input: Omit<SubmitRatingInput, "rating">,
+    context: RatingContext,
+  ): Result<void> {
+    if (input.raterType === "CUSTOMER") {
+      if (
+        !context.customer ||
+        context.customer.userId !== input.raterId ||
+        context.record.appointment.customerId !== context.customer.id
+      ) {
+        return err("ACCESS_DENIED");
+      }
+      return ok(undefined);
     }
 
-    return ok({
-      rating: rating.value,
-      internalState: state.value,
-    });
+    if (input.raterType === "BARBER") {
+      if (
+        !context.barber ||
+        context.barber.userId !== input.raterId ||
+        context.record.appointment.barberId !== context.barber.id
+      ) {
+        return err("ACCESS_DENIED");
+      }
+      return ok(undefined);
+    }
+
+    return err("ACCESS_DENIED");
   }
 }

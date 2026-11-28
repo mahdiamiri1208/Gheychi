@@ -15,6 +15,7 @@ export function useAvailability(input: {
   barberId: string;
   date: string | null;
   durationMinutes: number | null;
+  excludeAppointmentId?: string;
 }): AvailabilityState {
   useDemoDatabaseStore((state) => state.database);
   useClockStore((state) => state.nowIso);
@@ -26,6 +27,7 @@ export function useAvailability(input: {
     barberId: input.barberId,
     date: input.date,
     durationMinutes: input.durationMinutes,
+    excludeAppointmentId: input.excludeAppointmentId,
   });
   return result.ok
     ? { day: result.value, error: null }

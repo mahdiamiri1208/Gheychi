@@ -1,12 +1,18 @@
-import { decideAppointmentClaim, type ClaimDecision } from "@/domain/policies";
+import {
+  decideAppointmentClaim,
+  isActiveAppointment,
+  type ClaimDecision,
+} from "@/domain/policies";
 import { err, ok, type Result } from "@/domain/result";
 import type {
   Appointment,
   AppointmentClaim,
-  ClaimStatus,
   MockSession,
 } from "@/domain/types";
+import { ClaimStatus } from "@/domain/types";
 import { loadAppointment } from "./appointment-state";
+import { appointmentStartAt } from "@/utils/time";
+import { normalizePhone } from "@/utils/phone";
 import type {
   ServiceClock,
   ServiceRepositoryBundle,
@@ -39,6 +45,56 @@ export class ClaimService {
 
   listByStatus(status: ClaimStatus): Result<AppointmentClaim[]> {
     return this.repositories.claims.listByStatus(status);
+  }
+
+  listClaimable(userId: string): Result<Appointment[]> {
+    const user = this.repositories.auth.findById(userId);
+    if (!user.ok) return user;
+    if (!user.value) return err("NOT_FOUND");
+
+    const customer = this.repositories.customers.getByUserId(userId);
+    if (!customer.ok) return customer;
+    if (!customer.value) return err("PROFILE_REQUIRED");
+    if (!user.value.phoneVerified) return err("CLAIM_INVALID");
+
+    const appointments = this.repositories.appointments.list();
+    if (!appointments.ok) return appointments;
+    const claims = this.repositories.claims.list();
+    if (!claims.ok) return claims;
+
+    const decided = new Set(
+      claims.value
+        .filter(
+          (claim) =>
+            claim.userId === userId &&
+            (claim.status === ClaimStatus.CONFIRMED ||
+              claim.status === ClaimStatus.REJECTED),
+        )
+        .map((claim) => claim.appointmentId),
+    );
+    const phone = normalizePhone(customer.value.phone);
+    const now = this.now();
+
+    return ok(
+      appointments.value
+        .filter((appointment) => {
+          if (
+            decided.has(appointment.id) ||
+            appointment.customerId !== null ||
+            appointment.bookingSource !== "BARBER" ||
+            !isActiveAppointment(appointment) ||
+            appointmentStartAt(appointment).getTime() < now.getTime() ||
+            normalizePhone(appointment.guestPhone ?? "") !== phone
+          ) {
+            return false;
+          }
+          return true;
+        })
+        .sort((first, second) =>
+          appointmentStartAt(first).getTime() -
+          appointmentStartAt(second).getTime(),
+        ),
+    );
   }
 
   decide(input: DecideClaimInput): Result<{

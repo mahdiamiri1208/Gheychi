@@ -17,6 +17,7 @@ export * from "./blocked-time.service";
 export * from "./claim.service";
 export * from "./rating.service";
 export * from "./no-show-review.service";
+export * from "./historical-confirmation.service";
 
 import { AppointmentService } from "./appointment.service";
 import { AppointmentCancellationService } from "./appointment-cancellation.service";
@@ -31,6 +32,7 @@ import { BarberWorkspaceService } from "./barber-workspace.service";
 import { BlockedTimeService } from "./blocked-time.service";
 import { ClaimService } from "./claim.service";
 import { CustomerProfileService } from "./customer-profile.service";
+import { HistoricalConfirmationService } from "./historical-confirmation.service";
 import { NoShowReviewService } from "./no-show-review.service";
 import { RatingService } from "./rating.service";
 import type {
@@ -58,6 +60,7 @@ export interface ApplicationServices {
   claims: ClaimService;
   ratings: RatingService;
   noShowReviews: NoShowReviewService;
+  historicalConfirmations: HistoricalConfirmationService;
 }
 
 export function createApplicationServices(
@@ -85,5 +88,9 @@ export function createApplicationServices(
     claims: new ClaimService(repositories, now),
     ratings: new RatingService(repositories, now),
     noShowReviews: new NoShowReviewService(repositories, now),
+    historicalConfirmations: new HistoricalConfirmationService(
+      repositories,
+      now,
+    ),
   };
 }

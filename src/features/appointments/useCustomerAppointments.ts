@@ -4,19 +4,14 @@ import { useMemo, useState } from "react";
 import type { DomainErrorCode } from "@/domain/result";
 import {
   ApplicationStatus,
-  BookingSource,
-  ClaimStatus,
   type BarberApplication,
   type Customer,
 } from "@/domain/types";
-import { isActiveAppointment } from "@/domain/policies";
 import { useHydrated } from "@/hooks/useHydrated";
 import { services } from "@/services/client";
 import { useClockStore } from "@/store/clock";
 import { useDemoDatabaseStore } from "@/store/database";
 import { useSessionStore } from "@/store/session";
-import { normalizePhone } from "@/utils/phone";
-import { appointmentStartAt } from "@/utils/time";
 import type { CustomerAppointmentEntry } from "./customer-appointments";
 
 export interface CustomerAppointmentsData {
@@ -90,37 +85,11 @@ export function useCustomerAppointments(): CustomerAppointmentsState {
       });
     }
 
-    const now = new Date(nowIso);
-    const claimsResult = services.claims.listByUserId(session.userId);
+    const claimsResult = services.claims.listClaimable(session.userId);
     if (!claimsResult.ok) {
       return { status: "error", error: claimsResult.error, retry };
     }
-    let pendingClaimCount = 0;
-    if (user.phoneVerified) {
-      for (const claim of claimsResult.value) {
-        if (claim.status !== ClaimStatus.PENDING) continue;
-        const appointmentResult = services.appointments.getById(
-          claim.appointmentId,
-        );
-        if (!appointmentResult.ok) {
-          if (appointmentResult.error === "NOT_FOUND") continue;
-          return { status: "error", error: appointmentResult.error, retry };
-        }
-        const appointment = appointmentResult.value;
-        if (
-          !appointment ||
-          appointment.customerId !== null ||
-          appointment.bookingSource !== BookingSource.BARBER ||
-          !isActiveAppointment(appointment) ||
-          appointmentStartAt(appointment).getTime() < now.getTime() ||
-          normalizePhone(appointment.guestPhone ?? "") !==
-            normalizePhone(customer.phone)
-        ) {
-          continue;
-        }
-        pendingClaimCount += 1;
-      }
-    }
+    const pendingClaimCount = claimsResult.value.length;
 
     const applicationsResult = services.applications.listByUserId(
       session.userId,

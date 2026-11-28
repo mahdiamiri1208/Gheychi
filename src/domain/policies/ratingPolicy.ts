@@ -31,9 +31,11 @@ export interface RatingDecision {
   internalState: AppointmentInternalState;
 }
 
-export function submitAppointmentRating(
-  input: SubmitRatingInput,
-): Result<RatingDecision, DomainErrorCode> {
+export type RatingEligibilityInput = Omit<SubmitRatingInput, "rating">;
+
+export function getRatingEligibility(
+  input: RatingEligibilityInput,
+): Result<void, DomainErrorCode> {
   if (!isValidNow(input.now)) return err("INVALID_INPUT");
   if (input.internalState.appointmentId !== input.appointment.id)
     return err("RATING_NOT_ELIGIBLE");
@@ -42,13 +44,6 @@ export function submitAppointmentRating(
     !input.appointment.customerAccepted
   ) {
     return err("RATING_NOT_ELIGIBLE");
-  }
-  if (
-    !Number.isInteger(input.rating) ||
-    input.rating < policy.MIN_RATING ||
-    input.rating > policy.MAX_RATING
-  ) {
-    return err("INVALID_RATING");
   }
 
   const duplicate =
@@ -92,6 +87,23 @@ export function submitAppointmentRating(
   } else {
     return err("ACCESS_DENIED");
   }
+
+  return ok(undefined);
+}
+
+export function submitAppointmentRating(
+  input: SubmitRatingInput,
+): Result<RatingDecision, DomainErrorCode> {
+  if (
+    !Number.isInteger(input.rating) ||
+    input.rating < policy.MIN_RATING ||
+    input.rating > policy.MAX_RATING
+  ) {
+    return err("INVALID_RATING");
+  }
+
+  const eligibility = getRatingEligibility(input);
+  if (!eligibility.ok) return eligibility;
 
   const rating: AppointmentRating = {
     appointmentId: input.appointment.id,

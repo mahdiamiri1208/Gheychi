@@ -1,4 +1,5 @@
 import {
+  canRespondToNoShow,
   markAppointmentNoShow,
   respondToNoShow,
   type NoShowReportDecision,
@@ -52,7 +53,11 @@ export class NoShowReviewService {
   }
 
   markNoShow(input: MarkNoShowInput): Result<NoShowReportDecision> {
-    const record = loadAppointment(this.repositories, input.appointmentId);
+    const record = loadAppointment(
+      this.repositories,
+      input.appointmentId,
+      input.reportingBarberId,
+    );
     if (!record.ok) return record;
 
     const existing = this.repositories.noShowReviews.getByAppointmentId(
@@ -105,6 +110,42 @@ export class NoShowReviewService {
     });
   }
 
+  canRespond(input: {
+    reportId: string;
+    customerUserId: string;
+  }): Result<void> {
+    const reportResult = this.repositories.noShowReviews.getById(
+      input.reportId,
+    );
+    if (!reportResult.ok) return reportResult;
+    if (!reportResult.value) return err("NOT_FOUND");
+
+    const record = loadAppointment(
+      this.repositories,
+      reportResult.value.appointmentId,
+    );
+    if (!record.ok) return record;
+
+    const customerUser = this.repositories.auth.findById(input.customerUserId);
+    if (!customerUser.ok) return customerUser;
+    const customer = this.repositories.customers.getByUserId(
+      input.customerUserId,
+    );
+    if (!customer.ok) return customer;
+    if (!customer.value || record.value.appointment.customerId !== customer.value.id)
+      return err("ACCESS_DENIED");
+
+    return canRespondToNoShow({
+      appointment: record.value.appointment,
+      internalState: record.value.internalState,
+      report: reportResult.value,
+      response: "DISPUTE",
+      customerUser: customerUser.value,
+      customer: customer.value,
+      now: this.now(),
+    });
+  }
+
   respond(input: RespondToNoShowInput): Result<NoShowResponseDecision> {
     const reportResult = this.repositories.noShowReviews.getById(
       input.reportId,
@@ -124,6 +165,8 @@ export class NoShowReviewService {
       input.customerUserId,
     );
     if (!customer.ok) return customer;
+    if (!customer.value || record.value.appointment.customerId !== customer.value.id)
+      return err("ACCESS_DENIED");
 
     const decision = respondToNoShow({
       appointment: record.value.appointment,

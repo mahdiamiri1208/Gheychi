@@ -35,17 +35,68 @@ export interface RescheduleDecision {
   usesDelayRemedy: boolean;
 }
 
+export interface RescheduleEligibility {
+  eligible: boolean;
+  usesDelayRemedy: boolean;
+  consumesAllowance: boolean;
+  minutesUntilStart: number | null;
+  reason: DomainErrorCode | null;
+}
+
+export function getRescheduleEligibility(
+  input: Pick<RescheduleInput, "appointment" | "internalState" | "now">,
+): RescheduleEligibility {
+  const { appointment, internalState } = input;
+  const usesDelayRemedy = internalState.barberDelayRemedyAvailable;
+  const base = {
+    usesDelayRemedy,
+    consumesAllowance: !usesDelayRemedy,
+    minutesUntilStart: null,
+  };
+
+  if (appointment.status !== "BOOKED")
+    return { ...base, eligible: false, reason: "APPOINTMENT_NOT_BOOKED" };
+  if (!isValidNow(input.now) || !isValidAppointmentStart(appointment))
+    return { ...base, eligible: false, reason: "INVALID_INPUT" };
+  if (internalState.appointmentId !== appointment.id)
+    return { ...base, eligible: false, reason: "INVALID_INPUT" };
+
+  const normallyEligible =
+    internalState.rescheduleAvailable && !internalState.claimedGuest;
+  if (!usesDelayRemedy && !normallyEligible)
+    return { ...base, eligible: false, reason: "RESCHEDULE_NOT_ALLOWED" };
+
+  const minutesUntilStart =
+    (tehranDateTime(appointment.date, appointment.time).getTime() -
+      input.now.getTime()) /
+    MINUTE_MS;
+  if (!usesDelayRemedy && internalState.rescheduleAllowanceRemaining <= 0)
+    return {
+      ...base,
+      minutesUntilStart,
+      eligible: false,
+      reason: "RESCHEDULE_ALLOWANCE_EXHAUSTED",
+    };
+  if (
+    !usesDelayRemedy &&
+    minutesUntilStart < policy.RESCHEDULE_CUTOFF_MINUTES
+  ) {
+    return {
+      ...base,
+      minutesUntilStart,
+      eligible: false,
+      reason: "RESCHEDULE_CUTOFF_PASSED",
+    };
+  }
+
+  return { ...base, minutesUntilStart, eligible: true, reason: null };
+}
+
 export function rescheduleAppointment(
   input: RescheduleInput,
 ): Result<RescheduleDecision, DomainErrorCode> {
-  const bookedResult = assertBooked(input.appointment);
-  if (!bookedResult.ok) return bookedResult;
-  if (!isValidNow(input.now) || !isValidAppointmentStart(input.appointment))
-    return err("INVALID_INPUT");
-
   const { appointment, internalState, request } = input;
   if (
-    internalState.appointmentId !== appointment.id ||
     request.appointmentId !== appointment.id ||
     request.barberId !== appointment.barberId ||
     request.serviceId !== appointment.serviceId
@@ -53,22 +104,12 @@ export function rescheduleAppointment(
     return err("INVALID_INPUT");
   }
 
-  const usesDelayRemedy = internalState.barberDelayRemedyAvailable;
+  const eligibility = getRescheduleEligibility(input);
+  if (!eligibility.eligible)
+    return err(eligibility.reason ?? "RESCHEDULE_NOT_ALLOWED");
+  const usesDelayRemedy = eligibility.usesDelayRemedy;
   const normallyEligible =
     internalState.rescheduleAvailable && !internalState.claimedGuest;
-  if (!usesDelayRemedy && !normallyEligible)
-    return err("RESCHEDULE_NOT_ALLOWED");
-
-  if (!usesDelayRemedy) {
-    if (internalState.rescheduleAllowanceRemaining <= 0)
-      return err("RESCHEDULE_ALLOWANCE_EXHAUSTED");
-    const minutesUntilStart =
-      (tehranDateTime(appointment.date, appointment.time).getTime() -
-        input.now.getTime()) /
-      MINUTE_MS;
-    if (minutesUntilStart < policy.RESCHEDULE_CUTOFF_MINUTES)
-      return err("RESCHEDULE_CUTOFF_PASSED");
-  }
 
   if (
     !isValidIsoDate(request.date) ||

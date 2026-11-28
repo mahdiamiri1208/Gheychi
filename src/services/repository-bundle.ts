@@ -8,6 +8,7 @@ import type {
   BlockedTimeRepository,
   ClaimRepository,
   CustomerProfileRepository,
+  HistoricalConfirmationRepository,
   NoShowReviewRepository,
   RatingRepository,
   ScheduleRepository,
@@ -36,6 +37,7 @@ export interface ServiceRepositoryBundle {
   claims: ClaimRepository;
   ratings: RatingRepository;
   noShowReviews: NoShowReviewRepository;
+  historicalConfirmations: HistoricalConfirmationRepository;
 }
 
 export type ServiceClock = () => Date;
@@ -56,6 +58,7 @@ export function createServiceRepositoryBundle(
     claims: client.claims,
     ratings: client.ratings,
     noShowReviews: client.noShowReviews,
+    historicalConfirmations: client.historicalConfirmations,
     accounts: {
       addRole: (userId, role) => {
         let updated: User | null = null;

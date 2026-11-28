@@ -63,6 +63,10 @@ export const DEMO_IDS = {
     completedGuest: "apt-completed-guest",
     cancelledBarberRequest: "apt-cancelled-barber-request",
     upcomingDualCustomer: "apt-upcoming-dual-customer",
+    bookedDelayRemedy: "apt-booked-delay-remedy",
+    normalReschedule: "apt-normal-reschedule",
+    noShowAcceptedBooked: "apt-no-show-accepted-booked",
+    noShowGuestBooked: "apt-no-show-guest-booked",
   },
   blockedTimes: {
     armanPersonal: "block-arman-personal",
@@ -101,6 +105,8 @@ export const DEMO_SCENARIOS = {
     upcomingBooked: DEMO_IDS.appointments.upcomingBooked,
     arrivedToday: DEMO_IDS.appointments.arrivedToday,
     delayedWithRemedy: DEMO_IDS.appointments.delayedArrived,
+    bookedDelayRemedy: DEMO_IDS.appointments.bookedDelayRemedy,
+    normalReschedule: DEMO_IDS.appointments.normalReschedule,
     completed: [
       DEMO_IDS.appointments.completedRatable,
       DEMO_IDS.appointments.completedRated,
@@ -130,6 +136,8 @@ export const DEMO_SCENARIOS = {
       confirmed: DEMO_IDS.appointments.noShowConfirmed,
       disputed: DEMO_IDS.appointments.noShowDisputed,
       notApplicable: DEMO_IDS.appointments.noShowNotApplicable,
+      markAccepted: DEMO_IDS.appointments.noShowAcceptedBooked,
+      markGuest: DEMO_IDS.appointments.noShowGuestBooked,
     },
     confirmation: {
       notRequired: DEMO_IDS.appointments.confirmationNotRequired,

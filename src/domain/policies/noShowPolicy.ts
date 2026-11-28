@@ -32,6 +32,16 @@ export interface NoShowReportDecision {
   report: NoShowReport;
 }
 
+export function resolveNoShowDeadline(
+  appointment: Pick<Appointment, "date" | "time" | "delayMinutes">,
+  internalState: AppointmentInternalState,
+): string {
+  return preserveLaterDeadline(
+    internalState.noShowDeadline,
+    calculateNoShowDeadline(appointment, internalState),
+  );
+}
+
 export function markAppointmentNoShow(
   input: MarkNoShowInput,
 ): Result<NoShowReportDecision, DomainErrorCode> {
@@ -48,9 +58,9 @@ export function markAppointmentNoShow(
   if (input.internalState.appointmentId !== input.appointment.id)
     return err("INVALID_INPUT");
 
-  const deadline = preserveLaterDeadline(
-    input.internalState.noShowDeadline,
-    calculateNoShowDeadline(input.appointment, input.internalState),
+  const deadline = resolveNoShowDeadline(
+    input.appointment,
+    input.internalState,
   );
   if (input.now.getTime() < new Date(deadline).getTime())
     return err("NO_SHOW_TOO_EARLY");
@@ -96,9 +106,9 @@ export interface NoShowResponseDecision {
   penaltyApplied: boolean;
 }
 
-export function respondToNoShow(
+export function canRespondToNoShow(
   input: NoShowResponseInput,
-): Result<NoShowResponseDecision, DomainErrorCode> {
+): Result<void, DomainErrorCode> {
   if (!isValidNow(input.now) || !isValidAppointmentStart(input.appointment))
     return err("INVALID_INPUT");
   if (
@@ -132,6 +142,15 @@ export function respondToNoShow(
   ) {
     return err("NO_SHOW_RESPONSE_NOT_ALLOWED");
   }
+
+  return ok(undefined);
+}
+
+export function respondToNoShow(
+  input: NoShowResponseInput,
+): Result<NoShowResponseDecision, DomainErrorCode> {
+  const eligibility = canRespondToNoShow(input);
+  if (!eligibility.ok) return eligibility;
 
   const status =
     input.response === "CONFIRM_ABSENCE"

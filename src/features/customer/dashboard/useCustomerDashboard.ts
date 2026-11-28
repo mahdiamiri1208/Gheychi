@@ -3,7 +3,6 @@
 import { useMemo, useState } from "react";
 import type { DomainErrorCode } from "@/domain/result";
 import {
-  BookingSource,
   NoShowReviewStatus,
   type Appointment,
   type Customer,
@@ -18,7 +17,6 @@ import { useSessionStore } from "@/store/session";
 import { routes } from "@/config/routes";
 import { messages } from "@/messages/fa";
 import { formatJalaliDate } from "@/utils/jalali";
-import { normalizePhone } from "@/utils/phone";
 import { appointmentStartAt, isoInTehran } from "@/utils/time";
 
 export type DashboardActionKind =
@@ -117,32 +115,13 @@ export function useCustomerDashboard(): {
       });
     }
 
-    const claimsResult = services.claims.listByUserId(session.userId);
+    const claimsResult = services.claims.listClaimable(session.userId);
     if (!claimsResult.ok) {
       return { status: "error", error: claimsResult.error };
     }
-    for (const claim of claimsResult.value) {
-      if (claim.status !== "PENDING") continue;
-      const appointmentResult = services.appointments.getById(
-        claim.appointmentId,
-      );
-      if (!appointmentResult.ok) {
-        return { status: "error", error: appointmentResult.error };
-      }
-      const appointment = appointmentResult.value;
-      if (
-        !appointment ||
-        appointment.customerId !== null ||
-        appointment.bookingSource !== BookingSource.BARBER ||
-        !isActiveAppointment(appointment) ||
-        appointmentStartAt(appointment).getTime() < now.getTime() ||
-        normalizePhone(appointment.guestPhone ?? "") !==
-          normalizePhone(customer.phone)
-      ) {
-        continue;
-      }
+    for (const appointment of claimsResult.value) {
       actions.push({
-        id: `claim-${claim.appointmentId}`,
+        id: `claim-${appointment.id}`,
         kind: "claim",
         label: messages.customer.pendingClaim,
         description: appointmentDescription(appointment),

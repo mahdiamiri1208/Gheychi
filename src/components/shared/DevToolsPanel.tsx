@@ -78,9 +78,33 @@ export function DevToolsPanel() {
     },
     {
       href: routes.customer.appointment(
+        DEMO_SCENARIOS.appointments.bookedDelayRemedy,
+      ),
+      label: messages.dev.scenarioDelay,
+    },
+    {
+      href: routes.customer.reschedule(
+        DEMO_SCENARIOS.appointments.normalReschedule,
+      ),
+      label: messages.dev.scenarioReschedule,
+    },
+    {
+      href: routes.customer.appointment(
         DEMO_SCENARIOS.appointments.noShow.pending,
       ),
       label: messages.dev.scenarioNoShow,
+    },
+    {
+      href: routes.barber.appointment(
+        DEMO_SCENARIOS.appointments.noShow.markAccepted,
+      ),
+      label: messages.dev.scenarioMarkNoShowCustomer,
+    },
+    {
+      href: routes.barber.appointment(
+        DEMO_SCENARIOS.appointments.noShow.markGuest,
+      ),
+      label: messages.dev.scenarioMarkNoShowGuest,
     },
     {
       href: routes.historicalConfirmation(

@@ -11,6 +11,7 @@ import {
   type BlockedTime,
   type Customer,
   type DemoDatabase,
+  type HistoricalConfirmation,
   type NoShowReport,
   type OtpChallenge,
   type Service,
@@ -34,6 +35,7 @@ import type {
   BlockedTimeRepository,
   ClaimRepository,
   CustomerProfileRepository,
+  HistoricalConfirmationRepository,
   NoShowReviewRepository,
   RatingRepository,
   ScheduleRepository,
@@ -888,6 +890,42 @@ export class MockNoShowReviewRepository
   }
 }
 
+export class MockHistoricalConfirmationRepository
+  extends MockRepositoryBase
+  implements HistoricalConfirmationRepository
+{
+  constructor(adapter: DemoDatabaseAdapter) {
+    super(adapter);
+  }
+
+  getByAppointmentId(
+    appointmentId: string,
+  ): Result<HistoricalConfirmation | null> {
+    const confirmation =
+      this.adapter
+        .getSnapshot()
+        .historicalConfirmations.find(
+          (candidate) => candidate.appointmentId === appointmentId,
+        ) ?? null;
+    return this.read(confirmation);
+  }
+
+  put(confirmation: HistoricalConfirmation): Result<HistoricalConfirmation> {
+    const nextConfirmation = cloned(confirmation);
+    this.adapter.update((database) => {
+      const index = database.historicalConfirmations.findIndex(
+        (candidate) => candidate.appointmentId === confirmation.appointmentId,
+      );
+      if (index >= 0) {
+        database.historicalConfirmations[index] = cloned(nextConfirmation);
+      } else {
+        database.historicalConfirmations.push(cloned(nextConfirmation));
+      }
+    });
+    return this.read(nextConfirmation);
+  }
+}
+
 export interface MockRepositories {
   auth: AuthRepository;
   customers: CustomerProfileRepository;
@@ -901,6 +939,7 @@ export interface MockRepositories {
   claims: ClaimRepository;
   ratings: RatingRepository;
   noShowReviews: NoShowReviewRepository;
+  historicalConfirmations: HistoricalConfirmationRepository;
 }
 
 export type ClientMockRepository = MockRepositories & DemoDatabaseAdapter;
@@ -921,6 +960,7 @@ export function createMockRepositories(
     claims: new MockClaimRepository(adapter),
     ratings: new MockRatingRepository(adapter),
     noShowReviews: new MockNoShowReviewRepository(adapter),
+    historicalConfirmations: new MockHistoricalConfirmationRepository(adapter),
   };
 }
 
