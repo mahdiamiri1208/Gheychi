@@ -39,6 +39,7 @@ export function useCustomerAppointments(): CustomerAppointmentsState {
 
     // The service adapter reads the live store; these dependencies refresh it.
     void database;
+    void nowIso;
     void reloadToken;
 
     const retry = () => setReloadToken((token) => token + 1);

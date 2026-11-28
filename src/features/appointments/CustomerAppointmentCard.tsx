@@ -7,6 +7,11 @@ import { Button } from "@/components/ui";
 import { routes } from "@/config/routes";
 import { messages } from "@/messages/fa";
 import { CustomerCancellationControl } from "./CustomerCancellationControl";
+import {
+  CustomerNoShowAction,
+  CustomerRatingAction,
+  CustomerRescheduleAction,
+} from "./CustomerAppointmentInteractions";
 import type {
   CustomerAppointmentEntry,
   AppointmentActionKind,
@@ -57,12 +62,33 @@ export function CustomerAppointmentCard({
               </Link>
             </Button>
             {appointment.status === "BOOKED" ? (
-              <CustomerCancellationControl
-                appointment={appointment}
-                internalState={internalState}
-                customerId={customerId}
-                buttonClassName="w-full text-danger hover:bg-danger-soft hover:text-danger sm:w-auto"
-              />
+              <>
+                <div className="w-full sm:w-auto">
+                  <CustomerRescheduleAction
+                    appointment={appointment}
+                    internalState={internalState}
+                  />
+                </div>
+                <CustomerCancellationControl
+                  appointment={appointment}
+                  internalState={internalState}
+                  customerId={customerId}
+                  buttonClassName="w-full text-danger hover:bg-danger-soft hover:text-danger sm:w-auto"
+                />
+              </>
+            ) : null}
+            {appointment.status === "COMPLETED" ? (
+              <div className="w-full sm:w-auto">
+                <CustomerRatingAction appointment={appointment} />
+              </div>
+            ) : null}
+            {appointment.status === "NO_SHOW" ? (
+              <div className="w-full">
+                <CustomerNoShowAction
+                  appointment={appointment}
+                  reportStatus={report?.status ?? null}
+                />
+              </div>
             ) : null}
           </div>
         }

@@ -1,10 +1,10 @@
 "use client";
 
-import { useEffect, useId, useState, type FormEvent } from "react";
+import { useId, useState, type FormEvent } from "react";
+import { RatingStars } from "@/components/shared/forms/RatingStars";
 import { Button } from "@/components/ui/Button";
 import { Dialog, DialogContent } from "@/components/ui/Dialog";
 import { notify } from "@/components/ui/Toast";
-import { RatingStars } from "@/components/shared/forms/RatingStars";
 import type { DomainErrorCode } from "@/domain/result";
 import type { Appointment, RaterType } from "@/domain/types";
 import { messages } from "@/messages/fa";
@@ -20,14 +20,29 @@ export interface RatingDialogProps {
   onSuccess?: () => void;
 }
 
+interface RatingDialogBodyProps extends Omit<RatingDialogProps, "open"> {}
+
 export function RatingDialog({
+  open,
+  onOpenChange,
+  ...props
+}: RatingDialogProps) {
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      {open ? (
+        <RatingDialogBody {...props} onOpenChange={onOpenChange} />
+      ) : null}
+    </Dialog>
+  );
+}
+
+function RatingDialogBody({
   appointment,
   raterType,
   raterId,
-  open,
   onOpenChange,
   onSuccess,
-}: RatingDialogProps) {
+}: RatingDialogBodyProps) {
   const formId = useId();
   const [rating, setRating] = useState(0);
   const [pending, setPending] = useState(false);
@@ -37,20 +52,8 @@ export function RatingDialog({
   const customerName =
     appointment.customerName ?? appointment.guestName ?? messages.nav.customer;
 
-  useEffect(() => {
-    if (open) {
-      setRating(0);
-      setError(null);
-    }
-  }, [open, appointment.id, raterId, raterType]);
-
-  const handleOpenChange = (nextOpen: boolean) => {
-    if (pending) return;
-    if (nextOpen) {
-      setRating(0);
-      setError(null);
-    }
-    onOpenChange(nextOpen);
+  const close = () => {
+    if (!pending) onOpenChange(false);
   };
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
@@ -95,94 +98,92 @@ export function RatingDialog({
   };
 
   return (
-    <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogContent
-        title={
-          isCustomer
-            ? messages.ratings.customerTitle
-            : messages.ratings.barberTitle
-        }
-        description={
-          isCustomer
-            ? messages.ratings.customerDescription
-            : messages.ratings.barberDescription
-        }
-        showCloseButton={!pending}
-        footer={
-          <>
-            <Button
-              type="button"
-              variant="ghost"
-              withArrow={false}
-              disabled={pending}
-              onClick={() => handleOpenChange(false)}
-            >
-              {messages.common.cancel}
-            </Button>
-            <Button
-              type="submit"
-              form={formId}
-              loading={pending}
-              disabled={!validRating}
-              withArrow={false}
-            >
-              {pending
-                ? messages.components.dialogs.saving
-                : messages.ratings.submit}
-            </Button>
-          </>
-        }
-      >
-        <div className="space-y-5">
-          <dl className="grid gap-3 rounded-2xl bg-surface-soft p-4 text-sm sm:grid-cols-2">
-            <div>
-              <dt className="text-text-muted">{messages.customer.barber}</dt>
-              <dd className="mt-1 font-semibold text-text-strong">
-                {appointment.barberName}
-              </dd>
-            </div>
-            <div>
-              <dt className="text-text-muted">{messages.nav.customer}</dt>
-              <dd className="mt-1 font-semibold text-text-strong">
-                {customerName}
-              </dd>
-            </div>
-            <div>
-              <dt className="text-text-muted">
-                {messages.components.appointment.service}
-              </dt>
-              <dd className="mt-1 font-semibold text-text-strong">
-                {appointment.serviceName}
-              </dd>
-            </div>
-            <div>
-              <dt className="text-text-muted">
-                {messages.barber.appointments.date}
-              </dt>
-              <dd className="mt-1 font-semibold text-text-strong">
-                {formatJalaliDate(appointment.date)}
-              </dd>
-            </div>
-          </dl>
+    <DialogContent
+      title={
+        isCustomer
+          ? messages.ratings.customerTitle
+          : messages.ratings.barberTitle
+      }
+      description={
+        isCustomer
+          ? messages.ratings.customerDescription
+          : messages.ratings.barberDescription
+      }
+      showCloseButton={!pending}
+      footer={
+        <>
+          <Button
+            type="button"
+            variant="ghost"
+            withArrow={false}
+            disabled={pending}
+            onClick={close}
+          >
+            {messages.common.cancel}
+          </Button>
+          <Button
+            type="submit"
+            form={formId}
+            loading={pending}
+            disabled={!validRating}
+            withArrow={false}
+          >
+            {pending
+              ? messages.components.dialogs.saving
+              : messages.ratings.submit}
+          </Button>
+        </>
+      }
+    >
+      <div className="space-y-5">
+        <dl className="grid gap-3 rounded-2xl bg-surface-soft p-4 text-sm sm:grid-cols-2">
+          <div>
+            <dt className="text-text-muted">{messages.customer.barber}</dt>
+            <dd className="mt-1 font-semibold text-text-strong">
+              {appointment.barberName}
+            </dd>
+          </div>
+          <div>
+            <dt className="text-text-muted">{messages.nav.customer}</dt>
+            <dd className="mt-1 font-semibold text-text-strong">
+              {customerName}
+            </dd>
+          </div>
+          <div>
+            <dt className="text-text-muted">
+              {messages.components.appointment.service}
+            </dt>
+            <dd className="mt-1 font-semibold text-text-strong">
+              {appointment.serviceName}
+            </dd>
+          </div>
+          <div>
+            <dt className="text-text-muted">
+              {messages.barber.appointments.date}
+            </dt>
+            <dd className="mt-1 font-semibold text-text-strong">
+              {formatJalaliDate(appointment.date)}
+            </dd>
+          </div>
+        </dl>
 
-          <form id={formId} onSubmit={handleSubmit} className="space-y-4">
-            <RatingStars
-              value={rating}
-              onChange={setRating}
-              disabled={pending}
-              size="lg"
-            />
-            {error ? (
-              <p
-                role="alert"
-                className="rounded-2xl bg-danger/5 p-3 text-sm font-medium text-danger"
-              >
-                {messages.errors[error]}
-              </p>
-            ) : null}
-          </form>
-        </div>
-      </DialogContent>
-    </Dialog>
+        <form id={formId} onSubmit={handleSubmit} className="space-y-4">
+          <RatingStars
+            value={rating}
+            onChange={setRating}
+            disabled={pending}
+            size="lg"
+          />
+          {error ? (
+            <p
+              role="alert"
+              className="rounded-2xl bg-danger/5 p-3 text-sm font-medium text-danger"
+            >
+              {messages.errors[error]}
+            </p>
+          ) : null}
+        </form>
+      </div>
+    </DialogContent>
   );
 }

@@ -57,6 +57,19 @@
 - The barber profile is read-only. Default working hours are shown as profile metadata; the weekly schedule remains the availability source of truth.
 - Blocked-time reasons are private to barber workspace screens and are never included in availability projections or public seed data.
 
+## Phase 4 post-booking interactions
+
+- A delay changes only the expected arrival (`scheduled start + current delay`), never the original scheduled slot. Reducing/removing a delay updates the current value but preserves the historical delay entries and the already-established no-show deadline.
+- Rescheduling keeps the currently announced delay attached to the appointment and recomputes expected arrival from the new start. The appointment ID, barber, service, duration, and invited/claimed identity are preserved.
+- The normal reschedule allowance is consumed only by a successful normal reschedule. A delay-remedy reschedule is available even when the allowance is exhausted or the cutoff has passed, and it clears the remedy flag without consuming an allowance.
+- A barber can mark no-show only at or after the stored deadline. A report starts as `PENDING_CUSTOMER`; it does not by itself prove absence or apply a penalty. The customer gets one final accept/dispute response; confirm applies the no-show consequence and dispute leaves it unapplied.
+- Claimable appointments require a verified-phone match with a BARBER-source guest booking that has no linked customer, is still active, starts in the future, and has no prior confirmed/rejected decision. Rejecting removes it from that user's inbox permanently; the appointment itself remains BOOKED and unowned.
+- Claim confirmation links `customerId`/name/phone and sets the internal claimed-guest flag, but keeps `bookingSource=BARBER` and `customerAccepted=false`. Claiming alone does not grant normal reschedule allowance or rating eligibility.
+- Ratings are integer 1–5 and are allowed once per side only when the completed-appointment eligibility flags are true. A failed/duplicate submit does not consume eligibility. The rating dialog resets its stars by mounting its body only while open.
+- Historical confirmation codes use the configured TTL and maximum attempts. Wrong attempts are persisted; an expired or exhausted request shows a terminal state. Customer rejection is an authenticated, ownership-checked operation that cancels the historical appointment with `OTHER` classification and preserves the public page's noindex/no-private-phone behavior.
+- Phase 4 adds demo store version `3`. New deterministic BOOKED scenarios are `apt-booked-delay-remedy`, `apt-normal-reschedule`, `apt-no-show-accepted-booked`, and `apt-no-show-guest-booked`; existing scenario IDs stay stable.
+- Cross-account Phase 4 operations return `ACCESS_DENIED` through service ownership checks. This remains prototype client authorization, not backend security.
+
 ## Design and content
 
 - The supplied logo is always mounted on a dark indigo plate. The scissors mark is used for generated favicons/app icons.

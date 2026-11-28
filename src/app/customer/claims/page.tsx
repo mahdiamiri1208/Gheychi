@@ -1,4 +1,4 @@
-import { RoutePlaceholder } from "@/components/shared/RoutePlaceholder";
+import { CustomerClaimsView } from "@/features/claims/CustomerClaimsView";
 import { messages } from "@/messages/fa";
 import { createNoindexMetadata } from "../../seo";
 
@@ -8,10 +8,5 @@ export const metadata = createNoindexMetadata({
 });
 
 export default function CustomerClaimsPage() {
-  return (
-    <RoutePlaceholder
-      title={messages.common.claims}
-      description={messages.routes.customerClaims.description}
-    />
-  );
+  return <CustomerClaimsView />;
 }

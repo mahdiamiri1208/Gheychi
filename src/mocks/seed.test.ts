@@ -331,4 +331,57 @@ describe("createSeedDatabase", () => {
       ),
     ).toBe(true);
   });
+
+  it("seeds the Phase 4 BOOKED delay, reschedule, and no-show scenarios", () => {
+    const database = createSeedDatabase();
+    const delay = database.appointments.find(
+      (appointment) =>
+        appointment.id === DEMO_IDS.appointments.bookedDelayRemedy,
+    );
+    expect(delay).toMatchObject({
+      status: AppointmentStatus.BOOKED,
+      delayMinutes: 20,
+      expectedArrivalTime: "10:50",
+    });
+    expect(
+      internalState(database, DEMO_IDS.appointments.bookedDelayRemedy),
+    ).toMatchObject({
+      barberDelayRemedyAvailable: true,
+      maximumAnnouncedDelay: 20,
+    });
+
+    const reschedule = database.appointments.find(
+      (appointment) =>
+        appointment.id === DEMO_IDS.appointments.normalReschedule,
+    );
+    expect(reschedule?.status).toBe(AppointmentStatus.BOOKED);
+    expect(
+      internalState(database, DEMO_IDS.appointments.normalReschedule),
+    ).toMatchObject({
+      rescheduleAvailable: true,
+      rescheduleAllowanceRemaining: 1,
+    });
+
+    for (const [appointmentId, deadline] of [
+      [DEMO_IDS.appointments.noShowAcceptedBooked, "2026-11-28T11:45:00+03:30"],
+      [DEMO_IDS.appointments.noShowGuestBooked, "2026-11-28T12:45:00+03:30"],
+    ] as const) {
+      const appointment = database.appointments.find(
+        (candidate) => candidate.id === appointmentId,
+      );
+      expect(appointment?.status).toBe(AppointmentStatus.BOOKED);
+      expect(internalState(database, appointmentId).noShowDeadline).toBe(
+        deadline,
+      );
+    }
+    expect(
+      database.appointments.find(
+        (appointment) =>
+          appointment.id === DEMO_IDS.appointments.noShowGuestBooked,
+      ),
+    ).toMatchObject({
+      bookingSource: BookingSource.BARBER,
+      customerAccepted: false,
+    });
+  });
 });

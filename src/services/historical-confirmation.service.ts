@@ -74,10 +74,7 @@ export class HistoricalConfirmationService {
     });
   }
 
-  verify(
-    appointmentId: string,
-    code: string,
-  ): Result<ConfirmationDecision> {
+  verify(appointmentId: string, code: string): Result<ConfirmationDecision> {
     const state = this.getState(appointmentId);
     if (!state.ok) return state;
     if (state.value.status !== ConfirmationStatus.PENDING)
@@ -96,7 +93,8 @@ export class HistoricalConfirmationService {
         const incremented = incrementConfirmationAttempts(
           state.value.confirmation,
         );
-        const saved = this.repositories.historicalConfirmations.put(incremented);
+        const saved =
+          this.repositories.historicalConfirmations.put(incremented);
         if (!saved.ok) return saved;
         const internalState = this.repositories.appointments.saveInternalState({
           ...state.value.internalState,
@@ -124,16 +122,16 @@ export class HistoricalConfirmationService {
     });
   }
 
-  reject(
-    appointmentId: string,
-    customerUserId: string,
-  ): Result<Appointment> {
+  reject(appointmentId: string, customerUserId: string): Result<Appointment> {
     const record = loadAppointment(this.repositories, appointmentId);
     if (!record.ok) return record;
 
     const customer = this.repositories.customers.getByUserId(customerUserId);
     if (!customer.ok) return customer;
-    if (!customer.value || record.value.appointment.customerId !== customer.value.id)
+    if (
+      !customer.value ||
+      record.value.appointment.customerId !== customer.value.id
+    )
       return err("ACCESS_DENIED");
 
     const confirmationResult =

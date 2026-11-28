@@ -27,7 +27,9 @@ vi.mock("@/components/ui", async (importOriginal) => {
   return { ...actual, notify: vi.fn() };
 });
 
-function renderResponse(appointmentId = DEMO_IDS.appointments.noShowPending) {
+function renderResponse(
+  appointmentId: string = DEMO_IDS.appointments.noShowPending,
+) {
   return render(<CustomerNoShowResponseView appointmentId={appointmentId} />);
 }
 
@@ -72,7 +74,9 @@ describe("CustomerNoShowResponseView", () => {
       reportId: report.id,
       customerUserId: DEMO_IDS.users.customer2,
     });
-    expect(screen.getByText(messages.noShowResponse.pendingWarning)).toBeInTheDocument();
+    expect(
+      screen.getByText(messages.noShowResponse.pendingWarning),
+    ).toBeInTheDocument();
     expect(
       screen.getByText(messages.statuses.noShow.PENDING_CUSTOMER),
     ).toBeInTheDocument();
@@ -82,12 +86,14 @@ describe("CustomerNoShowResponseView", () => {
     expect(
       detailValue(messages.components.appointment.dateAndTime),
     ).toHaveTextContent(formatJalaliDate(appointment.date));
-    expect(detailValue(messages.noShowResponse.scheduledTime)).toHaveTextContent(
+    expect(
+      detailValue(messages.noShowResponse.scheduledTime),
+    ).toHaveTextContent(
       `${toPersianDigits(appointment.time)} ${messages.components.time.to} ${toPersianDigits(appointment.endTime)}`,
     );
-    expect(detailValue(messages.noShowResponse.expectedArrival)).toHaveTextContent(
-      toPersianDigits(appointment.expectedArrivalTime),
-    );
+    expect(
+      detailValue(messages.noShowResponse.expectedArrival),
+    ).toHaveTextContent(toPersianDigits(appointment.expectedArrivalTime));
 
     const reportedAt = isoInTehran(new Date(report.reportedAt));
     expect(detailValue(messages.noShowResponse.reportedAt)).toHaveTextContent(

@@ -90,9 +90,10 @@ export class ClaimService {
           }
           return true;
         })
-        .sort((first, second) =>
-          appointmentStartAt(first).getTime() -
-          appointmentStartAt(second).getTime(),
+        .sort(
+          (first, second) =>
+            appointmentStartAt(first).getTime() -
+            appointmentStartAt(second).getTime(),
         ),
     );
   }

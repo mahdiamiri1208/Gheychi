@@ -4,7 +4,6 @@ import { err, ok } from "@/domain/result";
 import type { Appointment, AppointmentInternalState } from "@/domain/types";
 import { addMinutesToTime, tehranDateTime, timeToMinutes } from "@/utils/time";
 import {
-  assertBooked,
   calculateNoShowDeadline,
   isAlignedTime,
   isValidAppointmentStart,

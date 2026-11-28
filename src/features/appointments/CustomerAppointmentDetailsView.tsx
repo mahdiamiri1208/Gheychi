@@ -25,6 +25,12 @@ import type { AppointmentRecord } from "@/services/appointment-state";
 import { formatJalaliDate } from "@/utils/jalali";
 import { formatDuration, toPersianDigits } from "@/utils/persian";
 import { AppointmentLifecycle } from "./AppointmentLifecycle";
+import {
+  CustomerHistoricalConfirmationAction,
+  CustomerNoShowAction,
+  CustomerRatingAction,
+  CustomerRescheduleAction,
+} from "./CustomerAppointmentInteractions";
 import { CustomerCancellationControl } from "./CustomerCancellationControl";
 import { useCustomerAppointment } from "./useCustomerAppointment";
 
@@ -286,7 +292,11 @@ function AppointmentDetails({
       <Card className="h-fit space-y-5">
         <AppointmentLifecycle status={appointment.status} />
         {appointment.status === AppointmentStatus.BOOKED ? (
-          <div className="border-t border-indigo-100 pt-5">
+          <div className="space-y-3 border-t border-indigo-100 pt-5">
+            <CustomerRescheduleAction
+              appointment={appointment}
+              internalState={internalState}
+            />
             <CustomerCancellationControl
               appointment={appointment}
               internalState={internalState}
@@ -305,8 +315,25 @@ function AppointmentDetails({
                 : messages.customer.lifecycleCompleted}
             </h2>
             <AppointmentStatusBadge status={appointment.status} />
+            {appointment.status === AppointmentStatus.COMPLETED ? (
+              <CustomerRatingAction appointment={appointment} />
+            ) : null}
           </div>
         ) : null}
+        {appointment.status === AppointmentStatus.NO_SHOW ? (
+          <div className="border-t border-indigo-100 pt-5">
+            <CustomerNoShowAction
+              appointment={appointment}
+              reportStatus={noShowReport?.status ?? null}
+            />
+          </div>
+        ) : null}
+        <div className="border-t border-indigo-100 pt-5">
+          <CustomerHistoricalConfirmationAction
+            appointment={appointment}
+            internalState={internalState}
+          />
+        </div>
       </Card>
     </div>
   );

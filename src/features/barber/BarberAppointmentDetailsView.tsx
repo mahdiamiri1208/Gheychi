@@ -2,19 +2,30 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { ArrowRight, CheckCircle2, UserCheck, XCircle } from "lucide-react";
+import {
+  ArrowRight,
+  CheckCircle2,
+  Clock3,
+  Star,
+  UserCheck,
+  XCircle,
+} from "lucide-react";
 import {
   AppointmentStatusBadge,
   ConfirmationStatusBadge,
+  NoShowReviewStatusBadge,
 } from "@/components/shared/badges/StatusBadges";
 import { ConfirmationDialog } from "@/components/shared/dialogs/ConfirmationDialog";
+import { DelayDialog } from "@/components/shared/dialogs/DelayDialog";
 import { EmptyState } from "@/components/shared/states/StateViews";
 import { Button } from "@/components/ui/Button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/Card";
 import { Textarea } from "@/components/ui/Textarea";
 import { notify } from "@/components/ui/Toast";
 import { routes } from "@/config/routes";
+import { resolveNoShowDeadline } from "@/domain/policies";
 import { messages } from "@/messages/fa";
+import { RatingDialog } from "@/features/ratings/RatingDialog";
 import { services } from "@/services/client";
 import type { DomainErrorCode } from "@/domain/result";
 import { AppointmentStatus } from "@/domain/types";
@@ -29,14 +40,19 @@ import {
 } from "./BarberAppointmentBits";
 import { useBarberWorkspace } from "./BarberWorkspaceProvider";
 
-type PendingAction = "arrived" | "completed" | "cancelled" | null;
+type PendingAction = "arrived" | "completed" | "cancelled" | "noShow" | null;
+
+function displayStoredTime(value: string): string {
+  const time = value.length > 5 ? value.slice(11, 16) : value;
+  return toPersianDigits(time);
+}
 
 export function BarberAppointmentDetailsView({
   appointmentId,
 }: {
   appointmentId: string;
 }) {
-  const { data, refresh } = useBarberWorkspace();
+  const { data, now, refresh } = useBarberWorkspace();
   const entry = data.appointments.find(
     (candidate) => candidate.appointment.id === appointmentId,
   );
@@ -44,6 +60,9 @@ export function BarberAppointmentDetailsView({
   const [pending, setPending] = useState(false);
   const [reason, setReason] = useState("");
   const [error, setError] = useState<DomainErrorCode | null>(null);
+  const [delayOpen, setDelayOpen] = useState(false);
+  const [delayPending, setDelayPending] = useState(false);
+  const [ratingOpen, setRatingOpen] = useState(false);
   const copy = messages.barber.details;
 
   if (!entry) {
@@ -57,6 +76,27 @@ export function BarberAppointmentDetailsView({
 
   const appointment = entry.appointment;
   const phone = appointment.customerPhone ?? appointment.guestPhone;
+  const internalState = entry.internalState;
+  const noShowReportResult = services.noShowReviews.getByAppointmentId(
+    appointment.id,
+  );
+  const noShowReport = noShowReportResult.ok ? noShowReportResult.value : null;
+  const noShowDeadline = internalState
+    ? resolveNoShowDeadline(appointment, internalState)
+    : null;
+  const canMarkNoShow = Boolean(
+    noShowDeadline &&
+    appointment.status === AppointmentStatus.BOOKED &&
+    now.getTime() >= new Date(noShowDeadline).getTime(),
+  );
+  const ratingEligibility =
+    appointment.status === AppointmentStatus.COMPLETED
+      ? services.ratings.eligibility({
+          appointmentId: appointment.id,
+          raterId: data.barber.userId,
+          raterType: "BARBER",
+        })
+      : null;
   const runAction = () => {
     if (pending || !action) return;
     if (action === "cancelled" && !reason.trim()) {
@@ -77,12 +117,18 @@ export function BarberAppointmentDetailsView({
               appointment.id,
               data.barber.id,
             )
-          : services.appointmentCancellation.cancel({
-              appointmentId: appointment.id,
-              actor: "BARBER",
-              barberId: data.barber.id,
-              reason: reason.trim(),
-            });
+          : action === "noShow"
+            ? services.noShowReviews.markNoShow({
+                appointmentId: appointment.id,
+                reportingBarberId: data.barber.id,
+                reportId: `report-${appointment.id}`,
+              })
+            : services.appointmentCancellation.cancel({
+                appointmentId: appointment.id,
+                actor: "BARBER",
+                barberId: data.barber.id,
+                reason: reason.trim(),
+              });
     setPending(false);
     if (!result.ok) {
       setError(result.error);
@@ -94,10 +140,46 @@ export function BarberAppointmentDetailsView({
           ? copy.arrivedSuccess
           : action === "completed"
             ? copy.completeSuccess
-            : copy.cancellationSuccess,
+            : action === "noShow"
+              ? copy.noShowSuccess
+              : copy.cancellationSuccess,
     });
     setAction(null);
     setReason("");
+    refresh();
+  };
+
+  const submitDelay = (delayMinutes: number) => {
+    if (delayPending) return;
+    setDelayPending(true);
+    const result = services.appointmentDelay.applyDelay(
+      { appointmentId: appointment.id, barberId: data.barber.id },
+      delayMinutes,
+    );
+    setDelayPending(false);
+    if (!result.ok) {
+      notify({ title: messages.errors[result.error], tone: "error" });
+      return;
+    }
+    setDelayOpen(false);
+    notify({ title: messages.delay.success });
+    refresh();
+  };
+
+  const removeDelay = () => {
+    if (delayPending) return;
+    setDelayPending(true);
+    const result = services.appointmentDelay.removeDelay({
+      appointmentId: appointment.id,
+      barberId: data.barber.id,
+    });
+    setDelayPending(false);
+    if (!result.ok) {
+      notify({ title: messages.errors[result.error], tone: "error" });
+      return;
+    }
+    setDelayOpen(false);
+    notify({ title: messages.delay.removedSuccess });
     refresh();
   };
 
@@ -148,7 +230,7 @@ export function BarberAppointmentDetailsView({
     {
       label: messages.components.appointment.expectedArrival,
       value: appointment.expectedArrivalTime
-        ? toPersianDigits(appointment.expectedArrivalTime.slice(11, 16))
+        ? displayStoredTime(appointment.expectedArrivalTime)
         : "—",
       ltr: Boolean(appointment.expectedArrivalTime),
     },
@@ -246,6 +328,36 @@ export function BarberAppointmentDetailsView({
               ) : null}
             </CardContent>
           </Card>
+
+          {internalState && internalState.delayHistory.length > 0 ? (
+            <Card>
+              <CardHeader>
+                <CardTitle>{messages.delay.historyTitle}</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <ol className="space-y-3">
+                  {internalState.delayHistory.map((entry, index) => (
+                    <li
+                      key={`${entry.at}-${index}`}
+                      className="flex items-center justify-between gap-3 rounded-2xl bg-surface-soft p-3 text-sm"
+                    >
+                      <span className="font-semibold text-text-strong">
+                        {entry.action === "ANNOUNCED"
+                          ? messages.delay.announced
+                          : entry.action === "UPDATED"
+                            ? messages.delay.updated
+                            : messages.delay.removed}
+                      </span>
+                      <span className="text-text-muted">
+                        {toPersianDigits(entry.delayMinutes)}{" "}
+                        {messages.formatting.minute}
+                      </span>
+                    </li>
+                  ))}
+                </ol>
+              </CardContent>
+            </Card>
+          ) : null}
         </div>
 
         <div className="space-y-6">
@@ -272,6 +384,45 @@ export function BarberAppointmentDetailsView({
                     <UserCheck aria-hidden="true" className="size-4" />
                     {copy.markArrived}
                   </Button>
+                  {internalState ? (
+                    <Button
+                      type="button"
+                      variant="outline"
+                      withArrow={false}
+                      onClick={() => setDelayOpen(true)}
+                    >
+                      <Clock3 aria-hidden="true" className="size-4" />
+                      {copy.delay}
+                    </Button>
+                  ) : null}
+                  {canMarkNoShow ? (
+                    <Button
+                      type="button"
+                      variant="outline"
+                      withArrow={false}
+                      onClick={() => {
+                        setError(null);
+                        setAction("noShow");
+                      }}
+                    >
+                      <Clock3 aria-hidden="true" className="size-4" />
+                      {copy.markNoShow}
+                    </Button>
+                  ) : noShowDeadline ? (
+                    <p className="rounded-2xl bg-surface-soft p-3 text-xs leading-5 text-text-muted">
+                      {copy.noShowDeadline}:{" "}
+                      <bdi dir="ltr" className="tabular-nums">
+                        {toPersianDigits(
+                          new Intl.DateTimeFormat("en-GB", {
+                            timeZone: "Asia/Tehran",
+                            hour: "2-digit",
+                            minute: "2-digit",
+                            hourCycle: "h23",
+                          }).format(new Date(noShowDeadline)),
+                        )}
+                      </bdi>
+                    </p>
+                  ) : null}
                   <Button
                     type="button"
                     variant="danger"
@@ -298,6 +449,36 @@ export function BarberAppointmentDetailsView({
                   <CheckCircle2 aria-hidden="true" className="size-4" />
                   {copy.complete}
                 </Button>
+              ) : appointment.status === AppointmentStatus.COMPLETED ? (
+                ratingEligibility?.ok ? (
+                  <Button
+                    type="button"
+                    withArrow={false}
+                    onClick={() => setRatingOpen(true)}
+                  >
+                    <Star aria-hidden="true" className="size-4" />
+                    {copy.rateCustomer}
+                  </Button>
+                ) : ratingEligibility ? (
+                  <p className="text-sm leading-6 text-text-muted">
+                    {messages.errors[ratingEligibility.error]}
+                  </p>
+                ) : null
+              ) : appointment.status === AppointmentStatus.NO_SHOW ? (
+                noShowReport ? (
+                  <div className="space-y-2">
+                    <NoShowReviewStatusBadge status={noShowReport.status} />
+                    <p className="text-sm leading-6 text-text-muted">
+                      {noShowReport.status === "PENDING_CUSTOMER"
+                        ? messages.noShowResponse.pendingWarning
+                        : messages.noShowResponse.notApplicable}
+                    </p>
+                  </div>
+                ) : (
+                  <p className="text-sm leading-6 text-text-muted">
+                    {messages.errors.INVALID_TRANSITION}
+                  </p>
+                )
               ) : (
                 <p className="text-sm leading-6 text-text-muted">
                   {messages.errors.INVALID_TRANSITION}
@@ -324,23 +505,31 @@ export function BarberAppointmentDetailsView({
             ? copy.arrivedTitle
             : action === "completed"
               ? copy.completeTitle
-              : copy.cancellationTitle
+              : action === "noShow"
+                ? copy.noShowTitle
+                : copy.cancellationTitle
         }
         description={
           action === "arrived"
             ? copy.arrivedDescription
             : action === "completed"
               ? copy.completeDescription
-              : copy.cancellationDescription
+              : action === "noShow"
+                ? copy.noShowDescription
+                : copy.cancellationDescription
         }
         confirmLabel={
           action === "arrived"
             ? copy.markArrived
             : action === "completed"
               ? copy.complete
-              : copy.confirmCancellation
+              : action === "noShow"
+                ? copy.markNoShow
+                : copy.confirmCancellation
         }
-        tone={action === "cancelled" ? "danger" : "primary"}
+        tone={
+          action === "cancelled" || action === "noShow" ? "danger" : "primary"
+        }
         pending={pending}
         onConfirm={runAction}
       >
@@ -364,6 +553,27 @@ export function BarberAppointmentDetailsView({
           />
         ) : null}
       </ConfirmationDialog>
+
+      <DelayDialog
+        open={delayOpen}
+        onOpenChange={(open) => {
+          if (!delayPending) setDelayOpen(open);
+        }}
+        scheduledTime={appointment.time}
+        currentDelayMinutes={appointment.delayMinutes}
+        pending={delayPending}
+        onSubmit={submitDelay}
+        onRemove={removeDelay}
+      />
+
+      <RatingDialog
+        appointment={appointment}
+        raterType="BARBER"
+        raterId={data.barber.userId}
+        open={ratingOpen}
+        onOpenChange={setRatingOpen}
+        onSuccess={refresh}
+      />
     </div>
   );
 }

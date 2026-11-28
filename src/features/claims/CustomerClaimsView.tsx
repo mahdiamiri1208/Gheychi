@@ -1,6 +1,14 @@
 "use client";
 
-import { CalendarDays, Check, Clock3, Inbox, Scissors, UserRound, X } from "lucide-react";
+import {
+  CalendarDays,
+  Check,
+  Clock3,
+  Inbox,
+  Scissors,
+  UserRound,
+  X,
+} from "lucide-react";
 import Link from "next/link";
 import { useRef, useState } from "react";
 import { AppointmentStatusBadge } from "@/components/shared/badges";
@@ -101,7 +109,9 @@ export function CustomerClaimsView() {
           icon={<UserRound aria-hidden="true" className="size-6" />}
           action={
             <Button asChild withArrow={false}>
-              <Link href={routes.customer.profile}>{messages.common.profile}</Link>
+              <Link href={routes.customer.profile}>
+                {messages.common.profile}
+              </Link>
             </Button>
           }
         />
@@ -114,7 +124,10 @@ export function CustomerClaimsView() {
         />
       ) : null}
       {state.status === "ready" ? (
-        <section aria-label={messages.claims.title} className="grid min-w-0 gap-4 2xl:grid-cols-2">
+        <section
+          aria-label={messages.claims.title}
+          className="grid min-w-0 gap-4 2xl:grid-cols-2"
+        >
           {state.appointments.map((appointment) => (
             <ClaimCard
               key={appointment.id}
@@ -189,20 +202,29 @@ function ClaimCard({
           dateTime={`${appointment.date}T${appointment.time}`}
           className="flex items-center gap-2"
         >
-          <CalendarDays aria-hidden="true" className="size-4 shrink-0 text-indigo-700" />
+          <CalendarDays
+            aria-hidden="true"
+            className="size-4 shrink-0 text-indigo-700"
+          />
           <span>{formatJalaliDate(appointment.date)}</span>
         </time>
         <time
           dateTime={`${appointment.date}T${appointment.time}`}
           className="flex items-center gap-2"
         >
-          <Clock3 aria-hidden="true" className="size-4 shrink-0 text-indigo-700" />
+          <Clock3
+            aria-hidden="true"
+            className="size-4 shrink-0 text-indigo-700"
+          />
           <span dir="ltr" className="tabular-nums">
             {toPersianDigits(appointment.time)}
           </span>
         </time>
         <div className="flex items-center gap-2 sm:col-span-2">
-          <UserRound aria-hidden="true" className="size-4 shrink-0 text-indigo-700" />
+          <UserRound
+            aria-hidden="true"
+            className="size-4 shrink-0 text-indigo-700"
+          />
           <div className="min-w-0">
             <p className="text-xs leading-5 text-text-muted">
               {messages.claims.guestName}

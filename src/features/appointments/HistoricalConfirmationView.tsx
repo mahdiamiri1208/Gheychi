@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type FormEvent } from "react";
+import { useMemo, useState, type FormEvent } from "react";
 import { ConfirmationStatusBadge } from "@/components/shared/badges";
 import { OTPInput } from "@/components/shared/forms/OTPInput";
 import {
@@ -36,9 +36,7 @@ interface ConfirmationNotice {
 }
 
 function normalizeCode(value: string): string {
-  return toLatinDigits(value)
-    .replace(/\D/g, "")
-    .slice(0, policy.OTP_LENGTH);
+  return toLatinDigits(value).replace(/\D/g, "").slice(0, policy.OTP_LENGTH);
 }
 
 function loadConfirmation(appointmentId: string): ConfirmationViewState {
@@ -56,9 +54,15 @@ function getStatusNotice(
 ): ConfirmationNotice | null {
   switch (state.status) {
     case ConfirmationStatus.CONFIRMED:
-      return { tone: "success", message: messages.historicalConfirmation.success };
+      return {
+        tone: "success",
+        message: messages.historicalConfirmation.success,
+      };
     case ConfirmationStatus.EXPIRED:
-      return { tone: "error", message: messages.historicalConfirmation.expired };
+      return {
+        tone: "error",
+        message: messages.historicalConfirmation.expired,
+      };
     case ConfirmationStatus.PENDING:
       return state.confirmation &&
         state.confirmation.attempts >= policy.CONFIRMATION_MAX_ATTEMPTS
@@ -68,23 +72,35 @@ function getStatusNotice(
           }
         : null;
     default:
-      return { tone: "error", message: messages.historicalConfirmation.notPending };
+      return {
+        tone: "error",
+        message: messages.historicalConfirmation.notPending,
+      };
   }
 }
 
 function getVerificationNotice(error: DomainErrorCode): ConfirmationNotice {
   switch (error) {
     case "CONFIRMATION_INVALID_CODE":
-      return { tone: "error", message: messages.historicalConfirmation.invalid };
+      return {
+        tone: "error",
+        message: messages.historicalConfirmation.invalid,
+      };
     case "CONFIRMATION_EXPIRED":
-      return { tone: "error", message: messages.historicalConfirmation.expired };
+      return {
+        tone: "error",
+        message: messages.historicalConfirmation.expired,
+      };
     case "CONFIRMATION_ATTEMPTS_EXCEEDED":
       return {
         tone: "error",
         message: messages.historicalConfirmation.attemptsExceeded,
       };
     case "CONFIRMATION_NOT_PENDING":
-      return { tone: "error", message: messages.historicalConfirmation.notPending };
+      return {
+        tone: "error",
+        message: messages.historicalConfirmation.notPending,
+      };
     default:
       return { tone: "error", message: messages.errors[error] };
   }
@@ -96,22 +112,16 @@ export function HistoricalConfirmationView({
   const hydrated = useHydrated();
   const database = useDemoDatabaseStore((state) => state.database);
   const nowIso = useClockStore((state) => state.nowIso);
-  const [viewState, setViewState] = useState<ConfirmationViewState>({
-    status: "loading",
-  });
+  const viewState = useMemo<ConfirmationViewState>(() => {
+    void database;
+    void nowIso;
+    return hydrated
+      ? loadConfirmation(appointmentId)
+      : { status: "loading" as const };
+  }, [appointmentId, database, hydrated, nowIso]);
   const [code, setCode] = useState("");
   const [feedback, setFeedback] = useState<ConfirmationNotice | null>(null);
   const [submitting, setSubmitting] = useState(false);
-
-  useEffect(() => {
-    if (!hydrated) return;
-    setViewState(loadConfirmation(appointmentId));
-  }, [appointmentId, database, hydrated, nowIso]);
-
-  useEffect(() => {
-    setCode("");
-    setFeedback(null);
-  }, [appointmentId]);
 
   if (!hydrated || viewState.status === "loading") {
     return <LoadingSkeleton />;
@@ -163,7 +173,6 @@ export function HistoricalConfirmationView({
         appointmentId,
         normalizedCode,
       );
-      setViewState(loadConfirmation(appointmentId));
       if (!result.ok) {
         setFeedback(getVerificationNotice(result.error));
         return;
@@ -214,7 +223,10 @@ export function HistoricalConfirmationView({
               {messages.historicalConfirmation.reference}
             </p>
             <p className="text-center">
-              <bdi dir="ltr" className="font-bold tabular-nums text-text-strong">
+              <bdi
+                dir="ltr"
+                className="font-bold tabular-nums text-text-strong"
+              >
                 {state.appointment.id}
               </bdi>
             </p>
@@ -237,9 +249,7 @@ export function HistoricalConfirmationView({
               <p className="text-center text-xs leading-5 text-text-muted">
                 {messages.authExtra.remainingAttempts}:{" "}
                 <bdi dir="ltr" className="tabular-nums">
-                  {toPersianDigits(
-                    policy.CONFIRMATION_MAX_ATTEMPTS - attempts,
-                  )}{" "}
+                  {toPersianDigits(policy.CONFIRMATION_MAX_ATTEMPTS - attempts)}{" "}
                   / {toPersianDigits(policy.CONFIRMATION_MAX_ATTEMPTS)}
                 </bdi>
               </p>

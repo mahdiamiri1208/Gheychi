@@ -65,7 +65,9 @@ describe("CustomerClaimsView", () => {
     ).toBeInTheDocument();
     expect(screen.getByText(appointment.barberName)).toBeInTheDocument();
     expect(screen.getByText(appointment.serviceName)).toBeInTheDocument();
-    expect(screen.getByText(formatJalaliDate(appointment.date))).toBeInTheDocument();
+    expect(
+      screen.getByText(formatJalaliDate(appointment.date)),
+    ).toBeInTheDocument();
     expect(
       screen.getByText(toPersianDigits(appointment.time)),
     ).toBeInTheDocument();

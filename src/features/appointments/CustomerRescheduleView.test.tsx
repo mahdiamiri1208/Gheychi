@@ -45,9 +45,7 @@ beforeEach(() => {
   pushMock.mockClear();
   useDemoDatabaseStore.getState().replaceDatabase(createSeedDatabase());
   useClockStore.getState().setNow(DEMO_NOW);
-  useSessionStore
-    .getState()
-    .signIn(DEMO_IDS.users.customer2, Role.CUSTOMER);
+  useSessionStore.getState().signIn(DEMO_IDS.users.customer5, Role.CUSTOMER);
 });
 
 afterEach(() => {
@@ -70,17 +68,17 @@ describe("CustomerRescheduleView", () => {
     ).toBeInTheDocument();
     expect(
       screen.queryByRole("button", {
-        name: new RegExp(messages.customer.reschedule.chooseDate),
+        name: new RegExp(messages.reschedule.chooseDate),
       }),
     ).not.toBeInTheDocument();
     expect(
       screen.queryByRole("group", {
-        name: messages.customer.reschedule.chooseTime,
+        name: messages.reschedule.chooseTime,
       }),
     ).not.toBeInTheDocument();
     expect(
       screen.queryByRole("button", {
-        name: messages.customer.reschedule.confirm,
+        name: messages.reschedule.confirm,
       }),
     ).not.toBeInTheDocument();
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
@@ -114,7 +112,7 @@ describe("CustomerRescheduleView", () => {
 
     fireEvent.click(
       await screen.findByRole("button", {
-        name: new RegExp(`^${messages.customer.reschedule.chooseDate}:`),
+        name: new RegExp(`^${messages.reschedule.chooseDate}:`),
       }),
     );
     const dateDialog = await screen.findByRole("dialog");
@@ -123,7 +121,7 @@ describe("CustomerRescheduleView", () => {
     );
 
     const timeGroup = await screen.findByRole("group", {
-      name: messages.customer.reschedule.chooseTime,
+      name: messages.reschedule.chooseTime,
     });
     fireEvent.click(
       within(timeGroup).getByRole("button", {
@@ -132,10 +130,10 @@ describe("CustomerRescheduleView", () => {
     );
 
     expect(
-      screen.getByText(messages.customer.reschedule.allowanceNote),
+      screen.getByText(messages.reschedule.allowanceNote),
     ).toBeInTheDocument();
     const confirmButton = screen.getByRole("button", {
-      name: messages.customer.reschedule.confirm,
+      name: messages.reschedule.confirm,
     });
     expect(confirmButton).toBeEnabled();
     fireEvent.click(confirmButton);
@@ -143,18 +141,14 @@ describe("CustomerRescheduleView", () => {
     const confirmationDialog = await screen.findByRole("dialog");
     expect(
       within(confirmationDialog).getByRole("heading", {
-        name: messages.customer.reschedule.confirmTitle,
+        name: messages.reschedule.confirmTitle,
       }),
     ).toBeInTheDocument();
     expect(
-      within(confirmationDialog).getByText(
-        messages.customer.reschedule.oldTime,
-      ),
+      within(confirmationDialog).getByText(messages.reschedule.oldTime),
     ).toBeInTheDocument();
     expect(
-      within(confirmationDialog).getByText(
-        messages.customer.reschedule.newTime,
-      ),
+      within(confirmationDialog).getByText(messages.reschedule.newTime),
     ).toBeInTheDocument();
     expect(
       within(confirmationDialog).getByText(
@@ -172,7 +166,7 @@ describe("CustomerRescheduleView", () => {
 
     fireEvent.click(
       within(confirmationDialog).getByRole("button", {
-        name: messages.customer.reschedule.confirm,
+        name: messages.reschedule.confirm,
       }),
     );
 
@@ -203,7 +197,7 @@ describe("CustomerRescheduleView", () => {
   });
 
   it("shows the delay-remedy note when the ordinary cutoff has passed", async () => {
-    useSessionStore.getState().signIn(DEMO_IDS.users.customer1, Role.CUSTOMER);
+    useSessionStore.getState().signIn(DEMO_IDS.users.customer4, Role.CUSTOMER);
 
     render(
       <CustomerRescheduleView
@@ -212,14 +206,14 @@ describe("CustomerRescheduleView", () => {
     );
 
     expect(
-      await screen.findByText(messages.customer.reschedule.remedyNote),
+      await screen.findByText(messages.reschedule.remedyNote),
     ).toBeInTheDocument();
     expect(
-      screen.queryByText(messages.customer.reschedule.allowanceNote),
+      screen.queryByText(messages.reschedule.allowanceNote),
     ).not.toBeInTheDocument();
     expect(
       screen.getByRole("button", {
-        name: messages.customer.reschedule.confirm,
+        name: messages.reschedule.confirm,
       }),
     ).toBeDisabled();
   });

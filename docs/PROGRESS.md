@@ -1,5 +1,79 @@
 # Project Progress
 
+## Phase 4 — Post-booking Interactions
+
+### Completed
+
+- Added delay management for eligible BOOKED appointments: positive-minute validation, expected-arrival calculation from the scheduled start, update/remove actions, and a chronological delay history that survives delay reduction/removal.
+- Added customer-facing delay visibility, automatic `BARBER_DELAY` cancellation classification, and a delay-remedy reschedule path that bypasses the normal 120-minute cutoff without consuming the normal allowance.
+- Implemented the reschedule route with current-appointment summary, Jalali day picker, availability-aware slot strip, old-versus-new comparison, delay-remedy notice, confirmation dialog, and identity preservation (the original appointment ID, barber, and service never change).
+- Implemented the customer claims inbox backed by verified-phone matching. Confirm links the guest appointment without changing `bookingSource=BARBER` or `customerAccepted=false`; reject removes it from the inbox while leaving the appointment BOOKED and unowned.
+- Implemented barber no-show marking only after the stored deadline (start + grace + maximum announced delay), customer accept/dispute responses that are final and one-time, and the “pending customer response is not proof of absence” warning on both sides.
+- Implemented two-sided integer ratings (1–5) through the shared `RatingDialog`, with eligibility limited to completed appointments that passed the required acceptance/verification conditions and can be submitted once per side. Ineligible and duplicate states are shown without fabricated rating content.
+- Implemented public historical confirmation at `/appointments/:appointmentId/confirm`: six-digit code entry, TTL expiry, maximum-attempt lockout, correct-code confirmation, and authenticated ownership-checked rejection of a historical slot. The page is public and `noindex`.
+- Surfaced Phase 4 actions in customer appointment cards/details, customer dashboard action-required, barber appointment details, and the dev scenario panel. Reschedule, rating, no-show, claim, historical confirmation, and delay links are registered as stable demo scenarios.
+- Added deterministic BOOKED seed scenarios for the delay remedy, normal reschedule allowance, accepted-customer no-show deadline, and guest no-show deadline; bumped the persisted demo store to version 3 while keeping existing scenario IDs stable.
+- Enforced Phase 3 barber ownership on delay, no-show marking, and barber-to-customer rating, and customer ownership on reschedule, claims, no-show responses, ratings, and historical rejection. Cross-account operations return `ACCESS_DENIED` without leaking another account's data.
+- Reused the existing domain policies/services/repositories. Eligibility is exposed through `getRescheduleEligibility`, `resolveNoShowDeadline`/`canRespondToNoShow`, and `getRatingEligibility` instead of duplicating rules in UI components.
+- Fixed the barber expected-arrival display for seed values stored as `HH:mm`, stabilized the two slow Phase 3 UI tests with explicit timeouts, and confirmed the public related-barber cards reuse one `now` value.
+
+### Audit against the Phase 4 request
+
+| # | Item | Status | Evidence |
+|---|------|--------|----------|
+| 1 | Delay announcement, update, removal, history | Done | `appointmentDelay` service/policy, barber details delay dialog/history, customer delay card |
+| 2 | Expected arrival and `BARBER_DELAY` cancellation | Done | Delay policy + customer cancellation preview/details; browser verified |
+| 3 | Reschedule eligibility, cutoff, allowance, remedy | Done | `reschedulePolicy`, reschedule route, service tests T-121/T-120/T-119 and T-30 remedy |
+| 4 | Reschedule UI and identity preservation | Done | `CustomerRescheduleView`, availability `excludeAppointmentId`, comparison + confirmation |
+| 5 | Claims inbox confirm/reject | Done | `claim.service.listClaimable`, `CustomerClaimsView`, confirm/reject UI tests |
+| 6 | Claim invariants | Done | Confirm preserves BARBER source and non-acceptance; claimed guest gets no automatic normal reschedule |
+| 7 | Barber no-show marking and deadline | Done | `noShowPolicy`, barber details gating, frozen deadline after delay reduction |
+| 8 | Customer no-show accept/dispute | Done | `CustomerNoShowResponseView`, one-time final response, ownership check |
+| 9 | Two-sided ratings | Done | `ratingPolicy.getRatingEligibility`, shared `RatingDialog`, duplicate/ineligible tests |
+| 10 | Historical confirmation | Done | Public noindex route, wrong/correct/expired/lockout states, customer reject path |
+| 11 | Action-required surfacing | Done | Dashboard action items use claimable claims; cards/details expose valid Phase 4 actions only |
+| 12 | Deterministic seed + dev links | Done | Delay-remedy, normal-reschedule, accepted/guest no-show scenarios; store version 3 |
+| 13 | Ownership and acceptance tests | Done | `phase4-interactions.service.test.ts` (10), UI suites, seed test, cross-account denials |
+| 14 | Validation and documentation | Done | Full checks below, browser smoke, progress/assumptions updates |
+
+### Tests added
+
+- `src/services/phase4-interactions.service.test.ts` — reschedule at T-121/T-120 and blocked T-119; delay-remedy bypass without allowance consumption; delay announcement → expected arrival → BARBER_DELAY cancellation; deadline preservation after delay reduction; no-show before/at deadline; accepted/guest states; one-time confirm/dispute; claim confirm/reject invariants; duplicate/ineligible ratings; historical correct/wrong/expired/locked codes; customer and barber cross-account denial.
+- `src/mocks/seed.test.ts` — new BOOKED delay/reschedule/no-show scenarios and their stored deadlines.
+- `CustomerRescheduleView.test.tsx` — comparison, confirmation, identity preservation, and denied ownership.
+- `CustomerClaimsView.test.tsx` — confirm preserves source/acceptance; reject removes the inbox item without cancelling the appointment.
+- `CustomerNoShowResponseView.test.tsx` — eligible actions only; dispute is final and applies no penalty.
+- `RatingDialog.test.tsx` — customer submission success and duplicate failure.
+- `BarberAppointmentDetailsView.test.tsx` / `BarberScheduleView.test.tsx` — lifecycle/no-show interactions and explicit timeouts for the two previously slow tests.
+
+### Validation
+
+- `npm run typecheck` — passed.
+- `npm run lint` — passed, including the logical-property RTL gate.
+- `npm run format:check` — passed.
+- `npm test` — passed: 34 test files, 203 tests.
+- `npm run build` — passed (32 routes generated).
+- `npm run check:production` — passed.
+- Browser smoke (desktop) — barber delay dialog/history and expected arrival `۱۰:۵۰`; barber no-show gating before/after the deadline and PENDING_CUSTOMER warning; customer delay visibility and `BARBER_DELAY` cancellation; normal and delay-remedy reschedule comparisons; claims confirm and reject; customer dispute response and one-time state; customer and barber rating dialogs; historical confirmation wrong code with attempts remaining, correct code, and expired state; cross-account `ACCESS_DENIED`.
+- Browser smoke (360px) — historical confirmation, barber appointment details, and customer appointment details rendered at a 360px iframe viewport with no horizontal overflow (`scrollWidth` 345px inside a 360px viewport, `dir=rtl`, single `h1`).
+- Public related-barber cards were verified to share one request-time `now` for hours and relative labels.
+
+### Deferred
+
+- Real backend/API authorization, SMS delivery, payments, wallet/loyalty, public reviews, admin disputes, and barber-side rescheduling remain out of scope.
+- Automated browser/E2E coverage remains Phase 6 scope; this phase used Vitest/RTL plus manual desktop and 360px structural smoke.
+
+### How to demo
+
+1. Run `npm install` and `npm run dev`, open «ابزارهای نمونه», and jump to the demo time.
+2. Delay: switch to `usr-barber-dual`/BARBER, open `/barber/appointments/apt-booked-delay-remedy`, review/update/remove the 20-minute delay and its history. Switch to `usr-customer-4`, open the same appointment to see expected arrival `۱۰:۵۰`; cancel and verify «لغو به‌دلیل تأخیر آرایشگر», or use «تغییر نوبت» to see the remedy bypass.
+3. Normal reschedule: switch to `usr-customer-5`, open `/customer/appointments/apt-normal-reschedule/reschedule`, select a new Jalali day/slot, compare old/new, and confirm. The appointment ID, barber, and service stay unchanged and one allowance is consumed.
+4. No-show: as `usr-barber-arman`, open `/barber/appointments/apt-no-show-accepted-booked`; «ثبت عدم حضور» is disabled before the deadline. Advance the clock with the dev panel, mark no-show, then switch to `usr-customer-2` and open `/customer/appointments/apt-no-show-pending/no-show-response` to confirm or dispute once (the pending warning is not proof of absence).
+5. Claims: as `usr-customer-1`, open `/customer/claims`, confirm the Saman guest booking (source stays «نوبت دستی مهمان»), or reset the demo data and reject it to verify it leaves the inbox while the appointment stays BOOKED.
+6. Ratings: as `usr-customer-1`, open `/customer/appointments/apt-completed-ratable` and rate Arman; then switch to `usr-barber-arman`, open `/barber/appointments/apt-completed-ratable`, and rate the customer. Duplicate submissions show a non-success error.
+7. Historical confirmation: open `/appointments/apt-confirmation-pending/confirm`; enter `111111` to see «کد تأیید صحیح نیست» with attempts remaining, then `483920` to confirm. `/appointments/apt-confirmation-expired/confirm` shows the expired state.
+8. Use «بازنشانی داده‌های نمونه» between scenarios; the seed store is version 3.
+
 ## Phase 3 — Barber Workspace
 
 ### Completed

@@ -132,7 +132,10 @@ export class NoShowReviewService {
       input.customerUserId,
     );
     if (!customer.ok) return customer;
-    if (!customer.value || record.value.appointment.customerId !== customer.value.id)
+    if (
+      !customer.value ||
+      record.value.appointment.customerId !== customer.value.id
+    )
       return err("ACCESS_DENIED");
 
     return canRespondToNoShow({
@@ -165,7 +168,10 @@ export class NoShowReviewService {
       input.customerUserId,
     );
     if (!customer.ok) return customer;
-    if (!customer.value || record.value.appointment.customerId !== customer.value.id)
+    if (
+      !customer.value ||
+      record.value.appointment.customerId !== customer.value.id
+    )
       return err("ACCESS_DENIED");
 
     const decision = respondToNoShow({

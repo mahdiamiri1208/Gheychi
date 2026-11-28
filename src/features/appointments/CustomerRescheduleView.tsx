@@ -49,10 +49,10 @@ function RescheduleHeader({ appointmentId }: { appointmentId: string }) {
       </Link>
       <div className="space-y-2">
         <h1 className="text-2xl font-bold leading-9 text-text-strong sm:text-3xl">
-          {messages.customer.reschedule.title}
+          {messages.reschedule.title}
         </h1>
         <p className="text-sm leading-6 text-text-muted">
-          {messages.customer.reschedule.description}
+          {messages.reschedule.description}
         </p>
       </div>
     </header>
@@ -76,14 +76,18 @@ function SummaryItem({
   );
 }
 
-function CurrentAppointmentSummary({ appointment }: { appointment: Appointment }) {
+function CurrentAppointmentSummary({
+  appointment,
+}: {
+  appointment: Appointment;
+}) {
   return (
     <Card className="space-y-5" aria-labelledby="current-appointment-title">
       <h2
         id="current-appointment-title"
         className="text-lg font-bold leading-7 text-text-strong"
       >
-        {messages.customer.reschedule.currentAppointment}
+        {messages.reschedule.currentAppointment}
       </h2>
       <dl className="grid gap-3 sm:grid-cols-2">
         <SummaryItem label={messages.components.appointment.reference}>
@@ -164,13 +168,13 @@ function TimeComparison({
   return (
     <div className="grid gap-3 sm:grid-cols-2">
       <TimeColumn
-        label={messages.customer.reschedule.oldTime}
+        label={messages.reschedule.oldTime}
         date={appointment.date}
         startTime={appointment.time}
         endTime={appointment.endTime}
       />
       <TimeColumn
-        label={messages.customer.reschedule.newTime}
+        label={messages.reschedule.newTime}
         date={date}
         startTime={startTime}
         endTime={endTime}
@@ -233,7 +237,7 @@ function AvailabilityNotice({
         className="rounded-2xl border border-indigo-200 bg-indigo-50 p-4"
       >
         <p className="font-bold text-text-strong">
-          {messages.customer.reschedule.noSlots}
+          {messages.reschedule.noSlots}
         </p>
         <p className="mt-1 text-sm leading-6 text-text-muted">
           {messages.empty.noSlotsDescription}
@@ -278,10 +282,10 @@ function ReadyReschedule({
     day?.slots.find((slot) => slot.startTime === time) ?? null;
   const canConfirm = Boolean(
     eligibility.eligible &&
-      date &&
-      selectedSlot &&
-      !availabilityError &&
-      !day?.closed,
+    date &&
+    selectedSlot &&
+    !availabilityError &&
+    !day?.closed,
   );
 
   if (!eligibility.eligible) {
@@ -292,15 +296,16 @@ function ReadyReschedule({
           role="alert"
           className="flex items-start gap-3 border-warning/30 bg-warning-soft text-warning"
         >
-          <AlertTriangle aria-hidden="true" className="mt-0.5 size-5 shrink-0" />
+          <AlertTriangle
+            aria-hidden="true"
+            className="mt-0.5 size-5 shrink-0"
+          />
           <div>
             <h2 className="font-bold">
-              {messages.errors[
-                eligibility.reason ?? "RESCHEDULE_NOT_ALLOWED"
-              ]}
+              {messages.errors[eligibility.reason ?? "RESCHEDULE_NOT_ALLOWED"]}
             </h2>
             <p className="mt-1 text-sm leading-6">
-              {messages.customer.reschedule.description}
+              {messages.reschedule.description}
             </p>
           </div>
         </Card>
@@ -349,7 +354,7 @@ function ReadyReschedule({
       }
 
       setConfirmOpen(false);
-      notify({ title: messages.customer.reschedule.success });
+      notify({ title: messages.reschedule.success });
       router.push(routes.customer.appointment(appointment.id));
     } catch {
       setSubmitError("INVALID_INPUT");
@@ -370,14 +375,14 @@ function ReadyReschedule({
           className="rounded-2xl bg-indigo-50 p-4 text-sm leading-6 text-indigo-900"
         >
           {eligibility.usesDelayRemedy
-            ? messages.customer.reschedule.remedyNote
-            : messages.customer.reschedule.allowanceNote}
+            ? messages.reschedule.remedyNote
+            : messages.reschedule.allowanceNote}
         </p>
 
         <PersianDatePicker
           value={date}
           onValueChange={selectDate}
-          label={messages.customer.reschedule.chooseDate}
+          label={messages.reschedule.chooseDate}
           minDate={today}
           maxDate={maxDate}
           todayDate={today}
@@ -397,8 +402,8 @@ function ReadyReschedule({
                 setTime(nextTime);
                 setSubmitError(null);
               }}
-              label={messages.customer.reschedule.chooseTime}
-              emptyMessage={messages.customer.reschedule.noSlots}
+              label={messages.reschedule.chooseTime}
+              emptyMessage={messages.reschedule.noSlots}
               layout="strip"
             />
           ) : (
@@ -415,7 +420,7 @@ function ReadyReschedule({
       {date && selectedSlot ? (
         <Card className="space-y-4">
           <h2 className="text-lg font-bold leading-7 text-text-strong">
-            {messages.customer.reschedule.comparisonTitle}
+            {messages.reschedule.comparisonTitle}
           </h2>
           <TimeComparison
             appointment={appointment}
@@ -427,17 +432,20 @@ function ReadyReschedule({
       ) : null}
 
       <Card className="flex flex-wrap items-center justify-between gap-4">
-        <p className="text-sm leading-6 text-text-muted">
-          {messages.customer.reschedule.selectionRequired}
-        </p>
+        {canConfirm ? null : (
+          <p className="text-sm leading-6 text-text-muted">
+            {messages.reschedule.selectionRequired}
+          </p>
+        )}
         <Button
           type="button"
           disabled={!canConfirm || pending}
           loading={pending}
           onClick={openConfirmation}
           withArrow={false}
+          className="ms-auto"
         >
-          {messages.customer.reschedule.confirm}
+          {messages.reschedule.confirm}
         </Button>
       </Card>
 
@@ -448,9 +456,9 @@ function ReadyReschedule({
           setConfirmOpen(nextOpen);
           if (!nextOpen) setSubmitError(null);
         }}
-        title={messages.customer.reschedule.confirmTitle}
-        description={messages.customer.reschedule.confirmDescription}
-        confirmLabel={messages.customer.reschedule.confirm}
+        title={messages.reschedule.confirmTitle}
+        description={messages.reschedule.confirmDescription}
+        confirmLabel={messages.reschedule.confirm}
         pending={pending}
         onConfirm={confirmReschedule}
       >

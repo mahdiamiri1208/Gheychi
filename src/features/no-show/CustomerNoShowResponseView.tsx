@@ -1,6 +1,11 @@
 "use client";
 
-import { AlertTriangle, ArrowRight, CheckCircle2, CircleHelp } from "lucide-react";
+import {
+  AlertTriangle,
+  ArrowRight,
+  CheckCircle2,
+  CircleHelp,
+} from "lucide-react";
 import Link from "next/link";
 import { useState, type ReactNode } from "react";
 import { NoShowReviewStatusBadge } from "@/components/shared/badges";
@@ -209,7 +214,10 @@ function NoShowResponseDetails({
               role="note"
               className="flex items-start gap-2 rounded-2xl bg-warning-soft p-4 text-sm leading-6 text-warning"
             >
-              <AlertTriangle aria-hidden="true" className="mt-1 size-5 shrink-0" />
+              <AlertTriangle
+                aria-hidden="true"
+                className="mt-1 size-5 shrink-0"
+              />
               {messages.noShowResponse.pendingWarning}
             </p>
           ) : null}
@@ -224,13 +232,14 @@ function NoShowResponseDetails({
           </DetailItem>
           <DetailItem label={messages.noShowResponse.scheduledTime}>
             <span dir="ltr" className="tabular-nums">
-              {toPersianDigits(appointment.time)}{" "}
-              {messages.components.time.to}{" "}
+              {toPersianDigits(appointment.time)} {messages.components.time.to}{" "}
               {toPersianDigits(appointment.endTime)}
             </span>
           </DetailItem>
           <DetailItem label={messages.noShowResponse.reportedAt}>
-            <time dateTime={report.reportedAt}>{formatReportedAt(report.reportedAt)}</time>
+            <time dateTime={report.reportedAt}>
+              {formatReportedAt(report.reportedAt)}
+            </time>
           </DetailItem>
           {appointment.expectedArrivalTime ? (
             <DetailItem label={messages.noShowResponse.expectedArrival}>
@@ -281,7 +290,10 @@ function NoShowResponseDetails({
             </div>
           </>
         ) : blockedMessage ? (
-          <p role="status" className="rounded-2xl bg-surface-soft p-4 text-sm leading-6 text-text-muted">
+          <p
+            role="status"
+            className="rounded-2xl bg-surface-soft p-4 text-sm leading-6 text-text-muted"
+          >
             {blockedMessage}
           </p>
         ) : null}

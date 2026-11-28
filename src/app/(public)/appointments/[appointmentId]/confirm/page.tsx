@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { RoutePlaceholder } from "@/components/shared/RoutePlaceholder";
+import { HistoricalConfirmationView } from "@/features/appointments/HistoricalConfirmationView";
 import { routes } from "@/config/routes";
 import { messages } from "@/messages/fa";
 import { createNoindexMetadata } from "../../../../seo";
@@ -14,19 +14,20 @@ export async function generateMetadata({
   const { appointmentId } = await params;
 
   return createNoindexMetadata({
-    title: messages.components.appointment.confirmation,
-    description: messages.foundation.phasePlaceholderDescription,
+    title: messages.historicalConfirmation.title,
+    description: messages.historicalConfirmation.description,
     path: routes.historicalConfirmation(appointmentId),
   });
 }
 
-export default function HistoricalConfirmationPage() {
+export default async function HistoricalConfirmationPage({
+  params,
+}: ConfirmationPageProps) {
+  const { appointmentId } = await params;
+
   return (
     <div className="container-page py-10 sm:py-14">
-      <RoutePlaceholder
-        title={messages.components.appointment.confirmation}
-        description={messages.foundation.phasePlaceholderDescription}
-      />
+      <HistoricalConfirmationView appointmentId={appointmentId} />
     </div>
   );
 }
