@@ -19,6 +19,7 @@ export type AppointmentLifecycleTarget = Extract<
 export interface AppointmentTransitionInput {
   appointmentId: string;
   targetStatus: AppointmentLifecycleTarget;
+  barberId?: string;
   historicalConfirmation?: HistoricalConfirmation | null;
 }
 
@@ -29,7 +30,11 @@ export class AppointmentLifecycleService {
   ) {}
 
   transition(input: AppointmentTransitionInput): Result<Appointment> {
-    const record = loadAppointment(this.repositories, input.appointmentId);
+    const record = loadAppointment(
+      this.repositories,
+      input.appointmentId,
+      input.barberId,
+    );
     if (!record.ok) return record;
 
     const transitioned = transitionAppointment({
@@ -40,27 +45,34 @@ export class AppointmentLifecycleService {
     });
     if (!transitioned.ok) return transitioned;
 
-    const updated = this.repositories.appointments.update(input.appointmentId, {
-      status: transitioned.value.status,
-    });
+    const updated = this.repositories.appointments.update(
+      input.appointmentId,
+      {
+        status: transitioned.value.status,
+      },
+      input.barberId,
+    );
     return updated;
   }
 
   markArrived(
     appointmentId: string,
     historicalConfirmation?: HistoricalConfirmation | null,
+    barberId?: string,
   ): Result<Appointment> {
     return this.transition({
       appointmentId,
       targetStatus: AppointmentStatus.ARRIVED,
+      barberId,
       historicalConfirmation,
     });
   }
 
-  complete(appointmentId: string): Result<Appointment> {
+  complete(appointmentId: string, barberId?: string): Result<Appointment> {
     return this.transition({
       appointmentId,
       targetStatus: AppointmentStatus.COMPLETED,
+      barberId,
     });
   }
 }

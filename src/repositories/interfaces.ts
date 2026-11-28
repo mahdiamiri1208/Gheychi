@@ -51,13 +51,14 @@ export interface BarberRepository {
 
 export interface AppointmentRepository {
   list(): Result<Appointment[]>;
-  getById(appointmentId: string): Result<Appointment | null>;
+  getById(appointmentId: string, barberId?: string): Result<Appointment | null>;
   listByCustomerId(customerId: string): Result<Appointment[]>;
   listByBarberId(barberId: string): Result<Appointment[]>;
   create(appointment: Appointment): Result<Appointment>;
   update(
     appointmentId: string,
     patch: Partial<Omit<Appointment, "id">>,
+    barberId?: string,
   ): Result<Appointment>;
   getInternalState(
     appointmentId: string,
@@ -92,14 +93,15 @@ export interface ApplicationRepository {
 
 export interface ServiceRepository {
   list(): Result<Service[]>;
-  getById(serviceId: string): Result<Service | null>;
+  getById(serviceId: string, barberId?: string): Result<Service | null>;
   listByBarberId(barberId: string): Result<Service[]>;
   create(service: Service): Result<Service>;
   update(
     serviceId: string,
     patch: Partial<Pick<Service, "name" | "durationMinutes" | "price">>,
+    barberId?: string,
   ): Result<Service>;
-  delete(serviceId: string): Result<boolean>;
+  delete(serviceId: string, barberId?: string): Result<boolean>;
 }
 
 export interface ScheduleRepository {
@@ -118,15 +120,16 @@ export interface ScheduleRepository {
 
 export interface BlockedTimeRepository {
   list(): Result<BlockedTime[]>;
-  getById(blockedTimeId: string): Result<BlockedTime | null>;
+  getById(blockedTimeId: string, barberId?: string): Result<BlockedTime | null>;
   listByBarberId(barberId: string): Result<BlockedTime[]>;
   listByBarberAndDate(barberId: string, date: string): Result<BlockedTime[]>;
   create(blockedTime: BlockedTime): Result<BlockedTime>;
   update(
     blockedTimeId: string,
     patch: Partial<Omit<BlockedTime, "id" | "barberId">>,
+    barberId?: string,
   ): Result<BlockedTime>;
-  delete(blockedTimeId: string): Result<boolean>;
+  delete(blockedTimeId: string, barberId?: string): Result<boolean>;
 }
 
 export interface ClaimRepository {

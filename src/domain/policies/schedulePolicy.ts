@@ -9,6 +9,22 @@ import {
   validateWorkInterval,
 } from "./shared";
 
+export function findScheduleConflicts(
+  schedule: WeeklySchedule,
+  appointments: readonly Appointment[],
+): Appointment[] {
+  return appointments.filter(
+    (appointment) =>
+      isActiveAppointment(appointment) &&
+      appointment.barberId === schedule.barberId &&
+      isAppointmentOnWeekday(appointment, schedule.day) &&
+      (!schedule.active ||
+        !isValidAppointmentInterval(appointment) ||
+        appointment.time < schedule.startTime ||
+        appointment.endTime > schedule.endTime),
+  );
+}
+
 export function validateWeeklySchedule(
   schedule: WeeklySchedule,
   appointments: readonly Appointment[],
@@ -16,12 +32,9 @@ export function validateWeeklySchedule(
   if (!schedule.barberId || !isWeekDay(schedule.day))
     return err("SCHEDULE_INVALID");
   if (!schedule.active) {
-    const hasActiveAppointments = appointments.some(
-      (appointment) =>
-        isActiveAppointment(appointment) &&
-        isAppointmentOnWeekday(appointment, schedule.day),
-    );
-    return hasActiveAppointments ? err("SCHEDULE_CONFLICT") : ok(schedule);
+    return findScheduleConflicts(schedule, appointments).length
+      ? err("SCHEDULE_CONFLICT")
+      : ok(schedule);
   }
 
   const intervalResult = validateWorkInterval(
@@ -31,21 +44,9 @@ export function validateWeeklySchedule(
   );
   if (!intervalResult.ok) return intervalResult;
 
-  for (const appointment of appointments) {
-    if (
-      !isActiveAppointment(appointment) ||
-      !isAppointmentOnWeekday(appointment, schedule.day)
-    )
-      continue;
-    if (!isValidAppointmentInterval(appointment))
-      return err("SCHEDULE_CONFLICT");
-    const outsideWorkingHours =
-      appointment.time < schedule.startTime ||
-      appointment.endTime > schedule.endTime;
-    if (outsideWorkingHours) return err("SCHEDULE_CONFLICT");
-  }
-
-  return ok(schedule);
+  return findScheduleConflicts(schedule, appointments).length
+    ? err("SCHEDULE_CONFLICT")
+    : ok(schedule);
 }
 
 export function validateWeeklySchedules(

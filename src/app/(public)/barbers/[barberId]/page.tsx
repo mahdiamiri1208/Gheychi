@@ -67,7 +67,7 @@ export default async function PublicBarberPage({ params }: BarberPageProps) {
     <div className="container-page space-y-10 py-8 pb-28 sm:py-12 md:pb-12">
       <JsonLd data={createBarberStructuredData(barber)} />
       <nav
-        aria-label={messages.public.breadcrumb}
+        aria-label={messages.public.breadcrumbNavigation}
         className="flex min-h-11 items-center text-xs text-text-muted"
       >
         <Link
@@ -123,6 +123,10 @@ export default async function PublicBarberPage({ params }: BarberPageProps) {
           <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {relatedBarbers.map((candidate) => {
               const candidateSchedule = repository.listSchedules(candidate.id);
+              const candidateHoursLabel = todayHoursLabel(
+                candidateSchedule,
+                now,
+              );
               return (
                 <li key={candidate.id}>
                   <PublicBarberCard
@@ -130,15 +134,9 @@ export default async function PublicBarberPage({ params }: BarberPageProps) {
                       barber: candidate,
                       schedule: candidateSchedule,
                       services: repository.listServices(candidate.id),
-                      initialHoursLabel: todayHoursLabel(
-                        candidateSchedule,
-                        now,
-                      ),
+                      initialHoursLabel: candidateHoursLabel,
                     }}
-                    initialHoursLabel={todayHoursLabel(
-                      candidateSchedule,
-                      new Date(),
-                    )}
+                    initialHoursLabel={candidateHoursLabel}
                   />
                 </li>
               );

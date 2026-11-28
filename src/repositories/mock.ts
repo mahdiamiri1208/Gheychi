@@ -1,9 +1,6 @@
 import { DEMO_NOW } from "../config/app";
-import { policy } from "../config/policy";
 import { err, ok, type Result } from "../domain/result";
 import {
-  AppointmentStatus,
-  ConfirmationStatus,
   type Appointment,
   type AppointmentClaim,
   type AppointmentInternalState,
@@ -22,13 +19,7 @@ import {
 } from "../domain/types";
 import { WEEK_DAYS, WEEK_DAY_COUNT, isWeekDay } from "../domain/weekday";
 import { createSeedDatabase } from "../mocks/seed";
-import { weekDayIndex } from "../utils/jalali";
-import {
-  minutesToTime,
-  rangesOverlap,
-  tehranDateTime,
-  timeToMinutes,
-} from "../utils/time";
+import { getAvailability } from "../domain/policies/availability";
 import {
   createRepositoryAdapter,
   type DemoDatabaseAdapter,
@@ -52,19 +43,6 @@ import { getWeeklySchedules } from "./schedule-access";
 
 function cloned<T>(value: T): T {
   return structuredClone(value);
-}
-
-function isActiveReservation(appointment: Appointment): boolean {
-  if (
-    appointment.status !== AppointmentStatus.BOOKED &&
-    appointment.status !== AppointmentStatus.ARRIVED
-  ) {
-    return false;
-  }
-  return (
-    appointment.confirmationStatus !== ConfirmationStatus.EXPIRED &&
-    appointment.confirmationStatus !== ConfirmationStatus.REJECTED
-  );
 }
 
 abstract class MockRepositoryBase {
@@ -258,12 +236,17 @@ export class MockAppointmentRepository
     return this.read(this.adapter.getSnapshot().appointments);
   }
 
-  getById(appointmentId: string): Result<Appointment | null> {
+  getById(
+    appointmentId: string,
+    barberId?: string,
+  ): Result<Appointment | null> {
     const appointment =
       this.adapter
         .getSnapshot()
         .appointments.find((candidate) => candidate.id === appointmentId) ??
       null;
+    if (appointment && barberId && appointment.barberId !== barberId)
+      return err("ACCESS_DENIED");
     return this.read(appointment);
   }
 
@@ -303,7 +286,12 @@ export class MockAppointmentRepository
   update(
     appointmentId: string,
     patch: Partial<Omit<Appointment, "id">>,
+    barberId?: string,
   ): Result<Appointment> {
+    const existing = this.getById(appointmentId, barberId);
+    if (!existing.ok) return existing;
+    if (!existing.value) return err("NOT_FOUND");
+
     let updated: Appointment | null = null;
     this.adapter.update((database) => {
       const appointment = database.appointments.find(
@@ -365,64 +353,20 @@ export class MockAvailabilityReadRepository
     const database = this.adapter.getSnapshot();
     if (!database.barbers.some((barber) => barber.id === barberId))
       return err("NOT_FOUND");
-    if (!Number.isInteger(durationMinutes) || durationMinutes <= 0)
-      return err("SERVICE_INVALID");
-    const nowInstant = new Date(now);
-    if (Number.isNaN(nowInstant.getTime())) return err("INVALID_INPUT");
 
-    const weeklySchedule = getWeeklySchedules(database, barberId);
-    const schedule = weeklySchedule?.find(
-      (candidate) => candidate.day === weekDayIndex(date),
-    );
-    if (!weeklySchedule || !schedule) return err("SCHEDULE_INVALID");
-    if (!schedule.active) return this.read({ date, closed: true, slots: [] });
-
-    const activeAppointments = database.appointments.filter(
-      (appointment) =>
-        appointment.barberId === barberId &&
-        appointment.date === date &&
-        isActiveReservation(appointment),
-    );
-    const blockedTimes = database.blockedTimes.filter(
-      (blockedTime) =>
-        blockedTime.barberId === barberId && blockedTime.date === date,
-    );
-    const workStart = timeToMinutes(schedule.startTime);
-    const workEnd = timeToMinutes(schedule.endTime);
-    const firstSlot =
-      Math.ceil(workStart / policy.SLOT_MINUTES) * policy.SLOT_MINUTES;
-    const slots: AvailabilityDay["slots"] = [];
-
-    for (
-      let start = firstSlot;
-      start + durationMinutes <= workEnd;
-      start += policy.SLOT_MINUTES
-    ) {
-      const startTime = minutesToTime(start);
-      const endTime = minutesToTime(start + durationMinutes);
-      if (tehranDateTime(date, startTime).getTime() < nowInstant.getTime())
-        continue;
-      const overlapsAppointment = activeAppointments.some((appointment) =>
-        rangesOverlap(
-          startTime,
-          endTime,
-          appointment.time,
-          appointment.endTime,
-        ),
-      );
-      const overlapsBlockedTime = blockedTimes.some((blockedTime) =>
-        rangesOverlap(
-          startTime,
-          endTime,
-          blockedTime.startTime,
-          blockedTime.endTime,
-        ),
-      );
-      if (!overlapsAppointment && !overlapsBlockedTime)
-        slots.push({ startTime, endTime });
-    }
-
-    return this.read({ date, closed: false, slots });
+    return getAvailability({
+      barberId,
+      date,
+      durationMinutes,
+      schedules: getWeeklySchedules(database, barberId) ?? [],
+      appointments: database.appointments.filter(
+        (appointment) => appointment.barberId === barberId,
+      ),
+      blockedTimes: database.blockedTimes.filter(
+        (blockedTime) => blockedTime.barberId === barberId,
+      ),
+      now: new Date(now),
+    });
   }
 }
 
@@ -508,11 +452,13 @@ export class MockServiceRepository
     return this.read(this.adapter.getSnapshot().services);
   }
 
-  getById(serviceId: string): Result<Service | null> {
+  getById(serviceId: string, barberId?: string): Result<Service | null> {
     const service =
       this.adapter
         .getSnapshot()
         .services.find((candidate) => candidate.id === serviceId) ?? null;
+    if (service && barberId && service.barberId !== barberId)
+      return err("ACCESS_DENIED");
     return this.read(service);
   }
 
@@ -538,7 +484,12 @@ export class MockServiceRepository
   update(
     serviceId: string,
     patch: Partial<Pick<Service, "name" | "durationMinutes" | "price">>,
+    barberId?: string,
   ): Result<Service> {
+    const existing = this.getById(serviceId, barberId);
+    if (!existing.ok) return existing;
+    if (!existing.value) return err("NOT_FOUND");
+
     let updated: Service | null = null;
     this.adapter.update((database) => {
       const service = database.services.find(
@@ -551,7 +502,11 @@ export class MockServiceRepository
     return updated ? this.read(updated) : err("NOT_FOUND");
   }
 
-  delete(serviceId: string): Result<boolean> {
+  delete(serviceId: string, barberId?: string): Result<boolean> {
+    const existing = this.getById(serviceId, barberId);
+    if (!existing.ok) return existing;
+    if (!existing.value) return err("NOT_FOUND");
+
     let deleted = false;
     this.adapter.update((database) => {
       const index = database.services.findIndex(
@@ -657,12 +612,17 @@ export class MockBlockedTimeRepository
     return this.read(this.adapter.getSnapshot().blockedTimes);
   }
 
-  getById(blockedTimeId: string): Result<BlockedTime | null> {
+  getById(
+    blockedTimeId: string,
+    barberId?: string,
+  ): Result<BlockedTime | null> {
     const blockedTime =
       this.adapter
         .getSnapshot()
         .blockedTimes.find((candidate) => candidate.id === blockedTimeId) ??
       null;
+    if (blockedTime && barberId && blockedTime.barberId !== barberId)
+      return err("ACCESS_DENIED");
     return this.read(blockedTime);
   }
 
@@ -703,7 +663,12 @@ export class MockBlockedTimeRepository
   update(
     blockedTimeId: string,
     patch: Partial<Omit<BlockedTime, "id" | "barberId">>,
+    barberId?: string,
   ): Result<BlockedTime> {
+    const existing = this.getById(blockedTimeId, barberId);
+    if (!existing.ok) return existing;
+    if (!existing.value) return err("NOT_FOUND");
+
     let updated: BlockedTime | null = null;
     this.adapter.update((database) => {
       const blockedTime = database.blockedTimes.find(
@@ -716,7 +681,11 @@ export class MockBlockedTimeRepository
     return updated ? this.read(updated) : err("NOT_FOUND");
   }
 
-  delete(blockedTimeId: string): Result<boolean> {
+  delete(blockedTimeId: string, barberId?: string): Result<boolean> {
+    const existing = this.getById(blockedTimeId, barberId);
+    if (!existing.ok) return existing;
+    if (!existing.value) return err("NOT_FOUND");
+
     let deleted = false;
     this.adapter.update((database) => {
       const index = database.blockedTimes.findIndex(

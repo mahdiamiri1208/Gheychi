@@ -1,4 +1,4 @@
-import { cleanup, render, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { DEMO_IDS } from "@/mocks/scenarios";
 import { createSeedDatabase } from "@/mocks/seed";
@@ -28,8 +28,29 @@ describe("TodayHours", () => {
       />,
     );
 
+    expect(screen.getByText("امروز ۰۹:۰۰ تا ۱۸:۰۰")).toBeInTheDocument();
     await waitFor(() =>
       expect(screen.getByText("امروز ۰۹:۳۰ تا ۱۸:۳۰")).toBeInTheDocument(),
+    );
+  });
+
+  it("recomputes the hydrated label when the simulated clock advances one day", async () => {
+    render(
+      <TodayHours
+        barberId={DEMO_IDS.barbers.arman}
+        initialSchedule={schedule}
+        initialLabel="امروز ۰۹:۰۰ تا ۱۸:۰۰"
+      />,
+    );
+
+    await waitFor(() =>
+      expect(screen.getByText("امروز ۰۹:۳۰ تا ۱۸:۳۰")).toBeInTheDocument(),
+    );
+
+    act(() => useClockStore.getState().advanceMinutes(24 * 60));
+
+    await waitFor(() =>
+      expect(screen.getByText("امروز ۱۰:۰۰ تا ۱۹:۰۰")).toBeInTheDocument(),
     );
   });
 });

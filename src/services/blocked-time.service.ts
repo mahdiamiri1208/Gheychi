@@ -29,8 +29,11 @@ export class BlockedTimeService {
     return this.repositories.blockedTimes.list();
   }
 
-  getById(blockedTimeId: string): Result<BlockedTime | null> {
-    return this.repositories.blockedTimes.getById(blockedTimeId);
+  getById(
+    blockedTimeId: string,
+    barberId?: string,
+  ): Result<BlockedTime | null> {
+    return this.repositories.blockedTimes.getById(blockedTimeId, barberId);
   }
 
   listByBarberId(barberId: string): Result<BlockedTime[]> {
@@ -70,6 +73,10 @@ export class BlockedTimeService {
     barberId: string,
     blockedTimes: readonly BlockedTime[],
   ): Result<BlockedTime[]> {
+    const barber = this.repositories.barbers.getById(barberId);
+    if (!barber.ok) return barber;
+    if (!barber.value) return err("NOT_FOUND");
+
     const appointments =
       this.repositories.appointments.listByBarberId(barberId);
     if (!appointments.ok) return appointments;
@@ -99,11 +106,10 @@ export class BlockedTimeService {
   update(input: UpdateBlockedTimeInput): Result<BlockedTime> {
     const blockedTime = this.repositories.blockedTimes.getById(
       input.blockedTimeId,
+      input.barberId,
     );
     if (!blockedTime.ok) return blockedTime;
     if (!blockedTime.value) return err("NOT_FOUND");
-    if (blockedTime.value.barberId !== input.barberId)
-      return err("ACCESS_DENIED");
 
     const appointments = this.repositories.appointments.listByBarberId(
       input.barberId,
@@ -122,21 +128,30 @@ export class BlockedTimeService {
     );
     if (!validated.ok) return validated;
 
-    return this.repositories.blockedTimes.update(input.blockedTimeId, {
-      date: validated.value.date,
-      startTime: validated.value.startTime,
-      endTime: validated.value.endTime,
-      reason: validated.value.reason,
-    });
+    return this.repositories.blockedTimes.update(
+      input.blockedTimeId,
+      {
+        date: validated.value.date,
+        startTime: validated.value.startTime,
+        endTime: validated.value.endTime,
+        reason: validated.value.reason,
+      },
+      input.barberId,
+    );
   }
 
   delete(blockedTimeId: string, barberId: string): Result<boolean> {
-    const blockedTime = this.repositories.blockedTimes.getById(blockedTimeId);
+    const blockedTime = this.repositories.blockedTimes.getById(
+      blockedTimeId,
+      barberId,
+    );
     if (!blockedTime.ok) return blockedTime;
     if (!blockedTime.value) return err("NOT_FOUND");
-    if (blockedTime.value.barberId !== barberId) return err("ACCESS_DENIED");
 
-    const deleted = this.repositories.blockedTimes.delete(blockedTimeId);
+    const deleted = this.repositories.blockedTimes.delete(
+      blockedTimeId,
+      barberId,
+    );
     if (!deleted.ok) return deleted;
     return deleted.value ? deleted : err("NOT_FOUND");
   }

@@ -66,7 +66,7 @@ export function WorkspaceShell({
         ? messages.nav.barber
         : messages.nav.admin;
   const workspaces: WorkspaceOption[] =
-    user?.roles.map((workspaceRole) => ({
+    session.activeSessionRoles.map((workspaceRole) => ({
       role: workspaceRole,
       href: roleHome[workspaceRole],
       label:

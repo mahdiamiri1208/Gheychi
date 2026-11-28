@@ -42,6 +42,21 @@
 - Public search supports barber names only. Location, distance, ratings, categories, and favorites are not fabricated.
 - Dashboard action-required entries are derived from real mock data, but their later-phase workflows remain placeholders.
 
+## Phase 3 barber workspace
+
+- The barber workspace resolves the current barber from `session.userId`; passing a different `barberId` to scoped repository reads/writes returns `ACCESS_DENIED`. This is still prototype authorization, not a replacement for backend security.
+- Dashboard status counts cover the barber's full owned appointment history, while “upcoming” includes only BOOKED/ARRIVED appointments starting at or after the simulated current time. The timeline contains all appointments dated today.
+- The operational calendar renders active BOOKED/ARRIVED reservations and blocked intervals. Historical CANCELLED/COMPLETED/NO_SHOW records remain available in the appointment list and details.
+- Calendar free-slot decisions use `AvailabilityService` with 30-minute duration. Appointment and block positioning is presentation only; no scheduling rule is duplicated in calendar components.
+- A service linked to any stored appointment cannot be edited or deleted in the prototype. This intentionally simulates the SPEC's stored-data conflict behavior and may be relaxed by a future backend adapter.
+- Bulk blocked-time creation validates the entire collection before writing. Blocks are independent intervals; no recurring-block model is assumed.
+- Booking origin badges are derived as CUSTOMER for customer bookings, CLAIMED_GUEST when `AppointmentInternalState.claimedGuest` is true, and MANUAL_GUEST otherwise. Claiming never changes `bookingSource` or customer acceptance.
+- Manual guest booking requires the authenticated barber's `userId` in addition to `barberId`; a matching guest phone never links a customer automatically.
+- Workspace switching lists only `activeSessionRoles`. Account roles outside the active session require reauthentication before they appear as available workspaces.
+- Schedule unsaved-change protection intercepts same-origin link clicks and page unload. Browser back-button prompting remains native browser behavior.
+- The barber profile is read-only. Default working hours are shown as profile metadata; the weekly schedule remains the availability source of truth.
+- Blocked-time reasons are private to barber workspace screens and are never included in availability projections or public seed data.
+
 ## Design and content
 
 - The supplied logo is always mounted on a dark indigo plate. The scissors mark is used for generated favicons/app icons.

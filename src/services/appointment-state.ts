@@ -45,8 +45,12 @@ export function createAppointmentInternalState(
 export function loadAppointment(
   repositories: ServiceRepositoryBundle,
   appointmentId: string,
+  barberId?: string,
 ): Result<AppointmentRecord> {
-  const appointmentResult = repositories.appointments.getById(appointmentId);
+  const appointmentResult = repositories.appointments.getById(
+    appointmentId,
+    barberId,
+  );
   if (!appointmentResult.ok) return appointmentResult;
   if (!appointmentResult.value) return err("NOT_FOUND");
 

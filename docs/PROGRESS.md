@@ -1,4 +1,75 @@
-# Phase 2 Progress
+# Project Progress
+
+## Phase 3 — Barber Workspace
+
+### Completed
+
+- Added a guarded `/barber` workspace with a shared owned-data provider, responsive sidebar/mobile navigation, and workspace switching limited to `activeSessionRoles`.
+- Implemented the operational dashboard with today/upcoming/status counts, today timeline, next appointment, working hours, active delays, and quick actions. No revenue or commission UI is present.
+- Implemented Jalali daily/weekly calendar navigation, AVAILABLE/BOOKED/BLOCKED states, closed/fully-booked states, continuous multi-slot appointment blocks, detail drawers, and manual-booking/block-time entry points.
+- Routed every calendar availability decision through the Phase 2 `AvailabilityService`; the mock availability repository now delegates to the same domain policy instead of maintaining a second algorithm.
+- Implemented responsive appointment list/table with date/status/name/source filters and distinct CUSTOMER, MANUAL_GUEST, and CLAIMED_GUEST badges.
+- Implemented appointment details with owned lifecycle actions: BOOKED → ARRIVED → COMPLETED and barber cancellation with required ≤255-character reason and `BARBER_REQUEST` classification.
+- Implemented manual guest booking with service/date/time preview, Iranian phone validation, exact `BOOKED / BARBER / NOT_REQUIRED / customerAccepted=false` initialization, and no registered-customer selector or phone auto-linking.
+- Implemented service CRUD with 30-minute duration validation, Toman formatting, confirmation dialogs, and simulated conflicts for services linked to appointments.
+- Implemented the Saturday-first seven-day schedule editor with active switches, aligned time selectors, copy-to-days, domain conflict listing, and unsaved-change protection.
+- Implemented blocked-time list/week/day views, single and bulk creation, edit/delete confirmations, overlap validation, and private reasons confined to barber screens.
+- Implemented the read-only private barber profile with account/session roles and management links.
+- Added repository-level optional barber scoping for appointment/service/blocked-time reads and writes; Phase 3 services use those scopes and return `ACCESS_DENIED` for cross-barber records.
+- Added the dedicated breadcrumb navigation Persian aria-label and a regression test proving hydrated today-hours labels change when the simulated clock advances one day.
+- Customer-created appointments now have cross-workspace integration coverage proving they appear on the barber dashboard, list, and calendar with CUSTOMER badges; barber cancellation reasons are also verified in customer details.
+
+### Tests added
+
+- Barber snapshot ownership, dashboard derivations, booking-origin classification, manual guest initialization, lifecycle ownership, cancellation validation, and repository-level denial.
+- Service catalog, weekly schedule, blocked-time, bulk validation, public availability exclusion, and private-reason non-disclosure tests.
+- Route guard redirect/deny/allow tests.
+- Calendar 90-minute continuous block, closed day, fully booked day, and horizontal weekly-scroll tests.
+- Manual-booking calendar prefill preservation and invalid-phone UI tests.
+- Appointment arrival/completion and cancellation-reason UI tests.
+- Schedule conflict and unsaved-navigation guard test.
+- Cross-workspace customer booking and cancellation-reason integration tests.
+
+### Validation
+
+- `npm run typecheck` — passed.
+- `npm run lint` — passed, including the logical-property RTL gate.
+- `npm test` — passed: 29 test files, 180 tests.
+- `npm run format:check` — passed.
+- `npm run build` — passed.
+- `npm run check:production` — passed.
+- Browser smoke — all barber routes rendered with `dir=rtl`, one `h1`, no page-level horizontal overflow, and no console errors/warnings.
+- Browser golden path — calendar free slot → prefilled manual booking → service selection preserved `14:00` → guest booking → details → calendar block.
+- Browser weekly view — seven day columns inside an `overflow-x:auto` scroller (`1050px` content width).
+- Browser roles — dual-role session showed the workspace switcher and customer action; a BARBER-only active session hid both.
+- Validation screenshots: `docs/reference/phase3-barber-calendar.png` and `docs/reference/phase3-barber-profile.png`.
+
+### Deferred
+
+- Delay management, no-show marking, barber rating, rescheduling, claims, and historical confirmation workflows remain Phase 4 scope.
+- Admin and applications remain Phase 5 scope.
+- Real backend/API authorization, SMS, payments, and financial functionality remain unimplemented.
+
+### How to demo
+
+1. Run `npm install` and `npm run dev`.
+2. Open «ابزارهای نمونه» and switch to `usr-barber-arman` with the BARBER role, or use the seeded demo session.
+3. Visit `/barber/dashboard` to inspect operational counts, today timeline, next appointment, hours, and delays.
+4. Open `/barber/calendar`, switch between daily/weekly views, and select a green slot.
+5. Choose manual booking, select a service, and confirm the date/time prefill remains selected; submit a guest name to open the new details page.
+6. From details, register arrival and complete the appointment, or cancel with a reason and verify it appears in customer details.
+7. Use `/barber/appointments` filters to distinguish customer, manual guest, and claimed guest sources.
+8. Add/edit/delete an unlinked service in `/barber/services`; linked seeded services demonstrate conflict errors.
+9. Close a day with an active appointment in `/barber/schedule` to see the conflict list and unsaved-navigation guard.
+10. Create single or bulk blocks in `/barber/blocked-times`, then verify those slots disappear from public availability without exposing the private reason.
+11. Use the dual-role demo account to verify the customer ⇄ barber switcher respects active session roles.
+
+### Known issues
+
+- No blocking issues. Persisted browser data is demo-only; reset it from the dev tools when switching scenarios.
+- The unsaved-schedule guard covers internal link clicks and page unload; browser back-button behavior still relies on the browser's native history handling.
+
+## Phase 2 — Public Auth Customer Booking
 
 ## Completed
 

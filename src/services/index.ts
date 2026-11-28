@@ -3,6 +3,7 @@ export * from "./appointment-state";
 export * from "./auth.service";
 export * from "./customer-profile.service";
 export * from "./barber.service";
+export * from "./barber-workspace.service";
 export * from "./availability.service";
 export * from "./appointment.service";
 export * from "./appointment-lifecycle.service";
@@ -26,6 +27,7 @@ import { AuthService } from "./auth.service";
 import { AvailabilityService } from "./availability.service";
 import { BarberApplicationService } from "./barber-application.service";
 import { BarberService } from "./barber.service";
+import { BarberWorkspaceService } from "./barber-workspace.service";
 import { BlockedTimeService } from "./blocked-time.service";
 import { ClaimService } from "./claim.service";
 import { CustomerProfileService } from "./customer-profile.service";
@@ -42,6 +44,7 @@ export interface ApplicationServices {
   auth: AuthService;
   customerProfiles: CustomerProfileService;
   barbers: BarberService;
+  barberWorkspace: BarberWorkspaceService;
   availability: AvailabilityService;
   appointments: AppointmentService;
   appointmentLifecycle: AppointmentLifecycleService;
@@ -65,6 +68,7 @@ export function createApplicationServices(
     auth: new AuthService(repositories, now),
     customerProfiles: new CustomerProfileService(repositories, now),
     barbers: new BarberService(repositories, now),
+    barberWorkspace: new BarberWorkspaceService(repositories, now),
     availability: new AvailabilityService(repositories, now),
     appointments: new AppointmentService(repositories, now),
     appointmentLifecycle: new AppointmentLifecycleService(repositories, now),

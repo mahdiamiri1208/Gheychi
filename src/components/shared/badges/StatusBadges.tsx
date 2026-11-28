@@ -1,4 +1,4 @@
-import { Scissors, UserRound } from "lucide-react";
+import { Scissors, UserCheck, UserRound } from "lucide-react";
 import type {
   AppointmentStatus,
   ApplicationStatus,
@@ -35,19 +35,38 @@ export function AppointmentStatusBadge({
 
 export function BookingSourceBadge({
   source,
+  claimed = false,
   className,
 }: {
   source: BookingSource;
+  claimed?: boolean;
   className?: string;
 }) {
-  const Icon = source === "CUSTOMER" ? UserRound : Scissors;
+  const origin =
+    source === "CUSTOMER"
+      ? "CUSTOMER"
+      : claimed
+        ? "CLAIMED_GUEST"
+        : "MANUAL_GUEST";
+  const Icon =
+    origin === "CUSTOMER"
+      ? UserRound
+      : origin === "CLAIMED_GUEST"
+        ? UserCheck
+        : Scissors;
   return (
     <Badge
-      variant={source === "CUSTOMER" ? "brand" : "peach"}
+      variant={
+        origin === "CUSTOMER"
+          ? "brand"
+          : origin === "CLAIMED_GUEST"
+            ? "success"
+            : "peach"
+      }
       className={className}
     >
       <Icon aria-hidden="true" className="size-3.5" />
-      {messages.statuses.bookingSource[source]}
+      {messages.statuses.bookingOrigin[origin]}
     </Badge>
   );
 }

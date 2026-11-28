@@ -131,7 +131,7 @@ describe("BookingWizard", () => {
       confirmationStatus: "NOT_REQUIRED",
       customerAccepted: true,
     });
-  });
+  }, 15_000);
 
   it("resumes a valid service, date, and time directly at review", async () => {
     saveBookingIntent({

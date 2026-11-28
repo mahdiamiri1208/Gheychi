@@ -34,6 +34,7 @@ export interface BookCustomerAppointmentInput {
 export interface BookGuestAppointmentInput {
   id: string;
   barberId: string;
+  barberUserId: string;
   serviceId: string;
   guestName: string;
   guestPhone: string | null;
@@ -60,12 +61,18 @@ export class AppointmentService {
     return this.repositories.appointments.list();
   }
 
-  getById(appointmentId: string): Result<Appointment | null> {
-    return this.repositories.appointments.getById(appointmentId);
+  getById(
+    appointmentId: string,
+    barberId?: string,
+  ): Result<Appointment | null> {
+    return this.repositories.appointments.getById(appointmentId, barberId);
   }
 
-  getWithState(appointmentId: string): Result<AppointmentRecord> {
-    return loadAppointment(this.repositories, appointmentId);
+  getWithState(
+    appointmentId: string,
+    barberId?: string,
+  ): Result<AppointmentRecord> {
+    return loadAppointment(this.repositories, appointmentId, barberId);
   }
 
   listByCustomerId(customerId: string): Result<Appointment[]> {
@@ -144,6 +151,8 @@ export class AppointmentService {
 
     const context = this.loadBookingContext(input.barberId, input.serviceId);
     if (!context.ok) return context;
+    if (context.value.barber.userId !== input.barberUserId)
+      return err("ACCESS_DENIED");
 
     const available = this.availability.assertSlotAvailable({
       barberId: input.barberId,

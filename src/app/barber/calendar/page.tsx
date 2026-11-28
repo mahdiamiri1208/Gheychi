@@ -1,4 +1,4 @@
-import { RoutePlaceholder } from "@/components/shared/RoutePlaceholder";
+import { BarberCalendarView } from "@/features/barber/BarberCalendarView";
 import { messages } from "@/messages/fa";
 import { createNoindexMetadata } from "../../seo";
 
@@ -7,10 +7,5 @@ export const metadata = createNoindexMetadata({
 });
 
 export default function BarberCalendarPage() {
-  return (
-    <RoutePlaceholder
-      title={messages.nav.barberCalendar}
-      description={messages.foundation.phasePlaceholderDescription}
-    />
-  );
+  return <BarberCalendarView />;
 }

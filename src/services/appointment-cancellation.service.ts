@@ -28,7 +28,11 @@ export class AppointmentCancellationService {
   ) {}
 
   cancel(input: CancelAppointmentInput): Result<Appointment> {
-    const record = loadAppointment(this.repositories, input.appointmentId);
+    const record = loadAppointment(
+      this.repositories,
+      input.appointmentId,
+      input.actor === "BARBER" ? input.barberId : undefined,
+    );
     if (!record.ok) return record;
 
     if (
@@ -54,10 +58,14 @@ export class AppointmentCancellationService {
     });
     if (!decision.ok) return decision;
 
-    return this.repositories.appointments.update(input.appointmentId, {
-      status: decision.value.appointment.status,
-      cancellationReason: decision.value.classification,
-      cancellationNote: decision.value.appointment.cancellationNote,
-    });
+    return this.repositories.appointments.update(
+      input.appointmentId,
+      {
+        status: decision.value.appointment.status,
+        cancellationReason: decision.value.classification,
+        cancellationNote: decision.value.appointment.cancellationNote,
+      },
+      input.actor === "BARBER" ? input.barberId : undefined,
+    );
   }
 }

@@ -1,4 +1,4 @@
-import { RoutePlaceholder } from "@/components/shared/RoutePlaceholder";
+import { BarberAppointmentsView } from "@/features/barber/BarberAppointmentsView";
 import { messages } from "@/messages/fa";
 import { createNoindexMetadata } from "../../seo";
 
@@ -7,10 +7,5 @@ export const metadata = createNoindexMetadata({
 });
 
 export default function BarberAppointmentsPage() {
-  return (
-    <RoutePlaceholder
-      title={messages.nav.barberAppointments}
-      description={messages.foundation.phasePlaceholderDescription}
-    />
-  );
+  return <BarberAppointmentsView />;
 }

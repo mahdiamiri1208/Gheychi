@@ -1,10 +1,11 @@
-import { WEEK_DAY_COUNT } from "@/domain/weekday";
+import { WEEK_DAYS, WEEK_DAY_COUNT } from "@/domain/weekday";
 import {
+  findScheduleConflicts,
   validateWeeklySchedule,
   validateWeeklySchedules,
 } from "@/domain/policies";
-import { err, type Result } from "@/domain/result";
-import type { WeekDay, WeeklySchedule } from "@/domain/types";
+import { err, ok, type Result } from "@/domain/result";
+import type { Appointment, WeekDay, WeeklySchedule } from "@/domain/types";
 import type {
   ServiceClock,
   ServiceRepositoryBundle,
@@ -78,6 +79,35 @@ export class ScheduleService {
     if (!validated.ok) return validated;
     return this.repositories.schedules.replaceForBarber(input.barberId, [
       ...validated.value,
+    ]);
+  }
+
+  findConflicts(input: ReplaceScheduleInput): Result<Appointment[]> {
+    if (
+      input.schedules.length !== WEEK_DAY_COUNT ||
+      input.schedules.some(
+        (schedule) => schedule.barberId !== input.barberId,
+      ) ||
+      new Set(input.schedules.map((schedule) => schedule.day)).size !==
+        WEEK_DAY_COUNT ||
+      !WEEK_DAYS.every((day) =>
+        input.schedules.some((schedule) => schedule.day === day),
+      )
+    ) {
+      return err("SCHEDULE_INVALID");
+    }
+    const appointments = this.repositories.appointments.listByBarberId(
+      input.barberId,
+    );
+    if (!appointments.ok) return appointments;
+
+    const conflicts = input.schedules.flatMap((schedule) =>
+      findScheduleConflicts(schedule, appointments.value),
+    );
+    return ok([
+      ...new Map(
+        conflicts.map((appointment) => [appointment.id, appointment]),
+      ).values(),
     ]);
   }
 }

@@ -1,4 +1,4 @@
-import { RoutePlaceholder } from "@/components/shared/RoutePlaceholder";
+import { BarberBlockedTimesView } from "@/features/barber/BarberBlockedTimesView";
 import { messages } from "@/messages/fa";
 import { createNoindexMetadata } from "../../seo";
 
@@ -6,11 +6,23 @@ export const metadata = createNoindexMetadata({
   title: messages.routes.barberBlockedTimes.title,
 });
 
-export default function BarberBlockedTimesPage() {
+export default async function BarberBlockedTimesPage({
+  searchParams,
+}: {
+  searchParams: Promise<{
+    create?: string;
+    date?: string;
+    time?: string;
+    edit?: string;
+  }>;
+}) {
+  const params = await searchParams;
   return (
-    <RoutePlaceholder
-      title={messages.nav.barberBlockedTimes}
-      description={messages.foundation.phasePlaceholderDescription}
+    <BarberBlockedTimesView
+      initialCreate={params.create === "1"}
+      initialDate={params.date}
+      initialTime={params.time}
+      editId={params.edit}
     />
   );
 }
