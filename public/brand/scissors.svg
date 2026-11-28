@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="title">
+  <title id="title">قیچی</title>
+  <rect width="512" height="512" rx="112" fill="#0F0D3A"/>
+  <g fill="none" stroke="#D8AE86" stroke-width="24" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="160" cy="352" r="52"/>
+    <circle cx="352" cy="352" r="52"/>
+    <path d="M196 316 346 116M316 316 166 116M274 254l52-52"/>
+  </g>
+</svg>

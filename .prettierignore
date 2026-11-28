@@ -1,0 +1,7 @@
+node_modules/
+.next/
+out/
+coverage/
+docs/MASTER_PROMPT.md
+docs/SPEC.md
+public/brand/*.png
