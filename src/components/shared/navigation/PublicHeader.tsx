@@ -43,7 +43,7 @@ export function PublicHeader({
                 isActivePath(activePath, item.href) ? "page" : undefined
               }
               className={cn(
-                "inline-flex min-h-11 items-center rounded-full px-4 text-sm font-medium text-indigo-100 transition-colors hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-300",
+                "inline-flex min-h-12 items-center rounded-full px-4 text-sm font-medium text-indigo-100 transition-colors hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-300",
                 isActivePath(activePath, item.href) && "bg-white/10 text-white",
               )}
             >
@@ -58,7 +58,7 @@ export function PublicHeader({
                 asChild
                 variant="outline"
                 withArrow={false}
-                className="border-white/20 bg-white/10 text-white hover:bg-white/15"
+                className="min-h-12 border-white/20 bg-white/10 text-white hover:bg-white/15"
               >
                 <Link href={routes.login}>{messages.common.login}</Link>
               </Button>
@@ -71,7 +71,7 @@ export function PublicHeader({
                 size="icon"
                 variant="outline"
                 aria-label={messages.components.navigation.account}
-                className="border-white/20 bg-white/10 text-white hover:bg-white/15"
+                className="min-h-12 border-white/20 bg-white/10 text-white hover:bg-white/15"
                 withArrow={false}
               >
                 <Link href={routes.login}>
@@ -94,7 +94,7 @@ export function PublicHeader({
               isActivePath(activePath, item.href) ? "page" : undefined
             }
             className={cn(
-              "inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full px-4 text-xs font-semibold text-indigo-100 transition-colors hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-300",
+              "inline-flex min-h-12 shrink-0 items-center gap-2 rounded-full px-4 text-xs font-semibold text-indigo-100 transition-colors hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-300",
               isActivePath(activePath, item.href) && "bg-indigo-700 text-white",
             )}
           >

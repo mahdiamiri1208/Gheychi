@@ -92,6 +92,7 @@ export function BarberDiscovery({
           </Button>
         ) : null}
       </div>
+      <h2 className="sr-only">{messages.public.previewTitle}</h2>
       {isPending ? (
         <LoadingSkeleton variant="card" rows={3} />
       ) : filteredBarbers.length ? (

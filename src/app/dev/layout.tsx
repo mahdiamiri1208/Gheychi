@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
+import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
-import { DevOnlyGuard } from "@/components/shared/DevOnlyGuard";
+import { appConfig } from "@/config/app";
 import { messages } from "@/messages/fa";
 import { createNoindexMetadata } from "../seo";
 
@@ -12,5 +13,6 @@ export function generateMetadata(): Metadata {
 }
 
 export default function DevLayout({ children }: { children: ReactNode }) {
-  return <DevOnlyGuard>{children}</DevOnlyGuard>;
+  if (!appConfig.devTools) notFound();
+  return children;
 }

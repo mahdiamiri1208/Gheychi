@@ -1,5 +1,47 @@
 # Project Progress
 
+## Phase 6B — Production QA & Polish
+
+### Completed
+
+- Added Playwright production e2e projects at 360px and 1280px with a dedicated `NEXT_PUBLIC_DEV_TOOLS=true` build/start path. Normal production builds keep dev tools hidden.
+- Added deterministic per-test storage/clock reset and production journeys for visitor OTP booking, barber manual arrival/completion, early/late cancellation, delay remedy reschedule and `BARBER_DELAY` cancellation, no-show response, claim confirmation, application approval/OTP reauthentication, guards/403/reauthentication-required, and historical confirmation wrong/correct/expired states.
+- Added production SEO checks for metadata, canonical, JSON-LD validity/excluded fields, sitemap seed-only URLs, robots, noindex, private phones, and blocked-time reasons.
+- Added runtime production checks proving dev tools are absent, `/dev/design-system` returns 404, and `/403`, `/404`, unknown-route, and auth noindex behavior work.
+- Added 20 compressed WebP screenshots (360px and 1280px) under `docs/reference/screenshots/`, totaling about 350 KB.
+- Added mobile Lighthouse automation and reports. Final scores: `/` 100/100/100/100; `/barbers` 99/100/100/100; `/barbers/barber-arman` 91/100/100/100 for Performance/Accessibility/Best Practices/SEO.
+- Fixed Lighthouse findings by adding the app icon, explicit responsive logo sizes/fetch priority, sequential discovery headings, and 48px public touch targets.
+- Added `README.md` with setup, scripts, architecture, folder structure, demo accounts/OTP, scenarios, simulated clock, API migration guide, brand assets, env vars, and a sub-10-minute full-lifecycle demo.
+- Added `docs/BACKEND_CONTRACT.md`; every backend assumption is marked **Confirm with backend**.
+- Added an e2e evidence column to `docs/SPEC_COVERAGE.md` and updated assumptions/progress documentation.
+
+### Validation
+
+- `npm run typecheck` — passed.
+- `npm run lint` — passed, including logical-property RTL checks.
+- `npm run format:check` — passed.
+- `npm test` — passed: 46 test files, 267 tests.
+- `npm run e2e` — passed: 32 Playwright tests across mobile-360 and desktop-1280.
+- `npm run lighthouse` — passed: every category ≥90 on all three public routes.
+- `npm run check:seo` — passed.
+- `npm run build` — passed (33 routes generated, including `/icon.svg`).
+- `npm run check:production` — passed (static + runtime).
+- `git log -- docs/SPEC.md docs/MASTER_PROMPT.md` — only the original `e387ecf` addition; both documents remain unmodified.
+
+### Deferred / human confirmation
+
+- No Phase 6B target is unmet.
+- The backend team must confirm every item in `docs/BACKEND_CONTRACT.md`, especially weekday numbering, `barberId` schedule ownership, policy constants, fixed timezone, Toman units, eligibility/allowed-actions fields, role/session/OTP transport, atomic approval, public SEO endpoints, and error mapping.
+- Real backend authorization, SMS, server-side indexing of persisted-only barbers, payments, and other SPEC exclusions remain out of scope.
+
+### How to run
+
+1. `npm install`, then `npm run dev` for the interactive demo.
+2. `npm run e2e` for the isolated production Playwright build and mobile/desktop journeys.
+3. `npm run lighthouse` for fresh mobile reports.
+4. `npm run check:seo && npm run check:production` for deployment checks.
+5. Read `README.md` for the full demo script and `docs/BACKEND_CONTRACT.md` for integration confirmations.
+
 ## Phase 6A — Quality Assurance & Polish
 
 ### Completed

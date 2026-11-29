@@ -38,7 +38,7 @@ export function PublicFooter({
             <Link
               key={link.href}
               href={link.href}
-              className="flex min-h-11 items-center text-sm text-indigo-200 transition-colors hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-300"
+              className="flex min-h-12 items-center text-sm text-indigo-200 transition-colors hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-300"
             >
               {link.label}
             </Link>
@@ -48,15 +48,15 @@ export function PublicFooter({
           <h2 className="text-sm font-bold text-white">
             {messages.footer.support}
           </h2>
-          <p className="flex min-h-11 items-center gap-2 text-sm text-indigo-200">
+          <p className="flex min-h-12 items-center gap-2 text-sm text-indigo-200">
             <Headphones aria-hidden="true" className="size-4" />
             {messages.footer.help}
           </p>
-          <p className="flex min-h-11 items-center gap-2 text-sm text-indigo-200">
+          <p className="flex min-h-12 items-center gap-2 text-sm text-indigo-200">
             <Mail aria-hidden="true" className="size-4" />
             {messages.footer.contact}
           </p>
-          <p className="flex min-h-11 items-center gap-2 text-sm text-indigo-200">
+          <p className="flex min-h-12 items-center gap-2 text-sm text-indigo-200">
             <ShieldCheck aria-hidden="true" className="size-4" />
             {messages.footer.privacy}
           </p>

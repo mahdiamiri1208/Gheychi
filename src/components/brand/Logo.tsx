@@ -24,7 +24,9 @@ export function Logo({
       alt={brand.logoAlt}
       width={48}
       height={48}
+      sizes="48px"
       priority={priority}
+      fetchPriority={priority ? "high" : "auto"}
     />
   ) : (
     <Image
@@ -32,7 +34,9 @@ export function Logo({
       alt={brand.logoAlt}
       width={720}
       height={288}
+      sizes="176px"
       priority={priority}
+      fetchPriority={priority ? "high" : "auto"}
       className={cn(
         "h-auto w-full object-contain",
         variant === "dark-on-light" && "opacity-95",

@@ -11,7 +11,7 @@
 - SPEC §44 defines the public `WeeklySchedule` shape as day/start/end/active. The frontend model adds a `barberId` ownership key to every schedule row so mock persistence and repositories never depend on barber array order. This is a frontend modeling decision; a future backend adapter can map it to the backend's actual relation.
 - Weekday indexes use the canonical `WeekDay` enum in `src/domain/weekday.ts`, ordered Saturday-first through Friday. `weekDayIndex()`, calendars, seed data, repositories, services, and approval schedule seeding all use that enum.
 - The default approved-barber schedule activates every canonical weekday except `appConfig.defaultSchedule.closedDay`, which is `WeekDay.FRIDAY`.
-- Persisted demo data version `2` resets legacy version-1 data that used positional seven-day schedule blocks.
+- Persisted demo data version `3` resets older versions, including legacy data that used positional seven-day schedule blocks.
 - Public “today” labels never fall back to `Barber.workStartTime`/`workEndTime`; a missing or inactive schedule day is shown as closed.
 
 ## Policy boundaries
@@ -22,7 +22,7 @@
 - A no-show deadline is the appointment start plus the grace period plus the maximum announced delay. Reducing/removing a delay never shortens an already established deadline.
 - A delay remedy may bypass the normal reschedule cutoff and exhausted allowance. A claimed guest booking still requires an explicit delay remedy; claiming alone does not grant normal rescheduling eligibility.
 - Claim confirmation preserves `bookingSource=BARBER` and `customerAccepted=false`.
-- Approval changes account roles only. Existing `activeSessionRoles` change only after explicit reauthentication or an active-role switch.
+- Approval changes account roles only. Existing `activeSessionRoles` change only after explicit OTP reauthentication; the dev account switcher intentionally bypasses this product rule for demos.
 - Customer cancellation classification is automatic and shown before confirmation. No cancellation fee, refund, or monetary penalty is calculated.
 
 ## Authentication and booking intent
@@ -63,7 +63,7 @@
 - The 6A contrast adjustment darkens muted text, booked blue, and amber warning/arrival text to meet WCAG AA on their actual soft backgrounds. `peach-700` is used for meaningful icons while the original `peach-500` remains available as a decorative core token.
 - Axe runs in jsdom with its color-contrast rule disabled because canvas/layout color sampling is not reliable there; `src/styles/tokens.test.ts` independently calculates and enforces the required token contrast ratios.
 - Persisted demo data is validated structurally before hydration. Invalid nested records, role-escalating sessions, invalid clock values, malformed JSON, and legacy store versions fall back to seed/null/current-safe state. This remains prototype resilience, not backend validation.
-- The Phase 6A visual pass used browser structural and computed-style checks across all routes at 360px plus representative desktop routes. No screenshot or Lighthouse claim is made; those automated visual/performance passes remain 6B work.
+- Phase 6A used browser structural/computed-style checks across all routes at 360px plus representative desktop routes. Phase 6B adds 20 Playwright WebP screenshots and mobile Lighthouse reports in `docs/LIGHTHOUSE.md`.
 - Blocked-time reasons have no invented frontend maximum length. The 255-character limit remains only where the SPEC defines it for barber cancellation reasons.
 - Service price input preserves a negative sign long enough for domain validation to reject it instead of silently stripping the sign and accepting a positive amount.
 

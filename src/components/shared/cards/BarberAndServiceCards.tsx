@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 import type { Barber, Service } from "@/domain/types";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/Card";
+import { Card, CardContent, CardHeader } from "@/components/ui/Card";
 import { routes } from "@/config/routes";
 import { messages } from "@/messages/fa";
 import { cn } from "@/utils/cn";
@@ -56,7 +56,9 @@ export function BarberCard({
           {initials(barber.name)}
         </div>
         <div className="min-w-0 flex-1">
-          <CardTitle className="break-words text-lg">{barber.name}</CardTitle>
+          <h2 className="break-words text-lg font-bold leading-7 text-text-strong">
+            {barber.name}
+          </h2>
           {hoursNode ??
             (hoursLabel ? (
               <p className="mt-1 flex items-center gap-1.5 text-xs leading-5 text-text-muted">
