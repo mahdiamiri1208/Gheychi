@@ -1,13 +1,14 @@
 import { describe, expect, it } from "vitest";
 import { policy } from "@/config/policy";
 import { createClientRepository } from "@/repositories/mock";
+import { tehranIso } from "@/test/time";
 import { createApplicationServices, createServiceRepositoryBundle } from ".";
 
 const phone = "09121000002";
 
 function setup() {
   const client = createClientRepository();
-  let now = new Date("2026-11-28T08:00:00+03:30");
+  let now = new Date(tehranIso("2026-11-28", "08:00:00"));
   const services = createApplicationServices(
     createServiceRepositoryBundle(client),
     () => now,

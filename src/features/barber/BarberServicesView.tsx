@@ -13,6 +13,7 @@ import { Dialog, DialogContent, DialogClose } from "@/components/ui/Dialog";
 import { Input } from "@/components/ui/Input";
 import { Select } from "@/components/ui/Select";
 import { notify } from "@/components/ui/Toast";
+import { policy } from "@/config/policy";
 import { messages } from "@/messages/fa";
 import { services } from "@/services/client";
 import type { DomainErrorCode } from "@/domain/result";
@@ -28,14 +29,14 @@ import { useBarberWorkspace } from "./BarberWorkspaceProvider";
 
 const durationOptions = Array.from(
   { length: 12 },
-  (_, index) => (index + 1) * 30,
+  (_, index) => (index + 1) * policy.SLOT_MINUTES,
 );
 
 export function BarberServicesView() {
   const { data, refresh } = useBarberWorkspace();
   const [editor, setEditor] = useState<Service | "new" | null>(null);
   const [name, setName] = useState("");
-  const [duration, setDuration] = useState("30");
+  const [duration, setDuration] = useState(String(policy.SLOT_MINUTES));
   const [price, setPrice] = useState("");
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<DomainErrorCode | null>(null);
@@ -46,7 +47,11 @@ export function BarberServicesView() {
   const openEditor = (service: Service | "new") => {
     setEditor(service);
     setName(service === "new" ? "" : service.name);
-    setDuration(service === "new" ? "30" : String(service.durationMinutes));
+    setDuration(
+      service === "new"
+        ? String(policy.SLOT_MINUTES)
+        : String(service.durationMinutes),
+    );
     setPrice(service === "new" ? "" : String(service.price));
     setError(null);
   };
@@ -54,10 +59,10 @@ export function BarberServicesView() {
   const save = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (pending || !editor) return;
-    const numericPrice = Number(toLatinDigits(price).replace(/[^\d]/g, ""));
+    const numericPrice = Number(toLatinDigits(price).replace(/[^\d-]/g, ""));
     if (
       !name.trim() ||
-      Number(duration) % 30 !== 0 ||
+      Number(duration) % policy.SLOT_MINUTES !== 0 ||
       !Number.isInteger(numericPrice)
     ) {
       setError("SERVICE_INVALID");
@@ -293,7 +298,7 @@ export function BarberServicesView() {
               }
               onChange={(event) =>
                 setPrice(
-                  toLatinDigits(event.target.value).replace(/[^\d]/g, ""),
+                  toLatinDigits(event.target.value).replace(/[^\d-]/g, ""),
                 )
               }
             />

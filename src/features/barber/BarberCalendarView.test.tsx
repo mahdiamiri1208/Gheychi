@@ -6,6 +6,7 @@ import { services } from "@/services/client";
 import { useClockStore } from "@/store/clock";
 import { useDemoDatabaseStore } from "@/store/database";
 import { useSessionStore } from "@/store/session";
+import { tehranIso } from "@/test/time";
 import { BarberCalendarView } from "./BarberCalendarView";
 import { BarberWorkspaceProvider } from "./BarberWorkspaceProvider";
 
@@ -27,7 +28,7 @@ afterEach(cleanup);
 
 describe("BarberCalendarView", () => {
   it("renders a 90-minute appointment as one continuous three-slot block", async () => {
-    useClockStore.getState().setNow("2026-11-30T08:00:00+03:30");
+    useClockStore.getState().setNow(tehranIso("2026-11-30", "08:00:00"));
     const service = services.services.create({
       barberId: DEMO_IDS.barbers.arman,
       service: {
@@ -61,7 +62,7 @@ describe("BarberCalendarView", () => {
   });
 
   it("renders the closed-day state", async () => {
-    useClockStore.getState().setNow("2026-12-04T08:00:00+03:30");
+    useClockStore.getState().setNow(tehranIso("2026-12-04", "08:00:00"));
     renderCalendar();
 
     expect(
@@ -71,7 +72,7 @@ describe("BarberCalendarView", () => {
   });
 
   it("renders the fully-booked state when appointments and blocks fill the interval", async () => {
-    useClockStore.getState().setNow("2026-11-30T08:00:00+03:30");
+    useClockStore.getState().setNow(tehranIso("2026-11-30", "08:00:00"));
     const schedules = services.schedules.listByBarberId(DEMO_IDS.barbers.arman);
     expect(schedules.ok).toBe(true);
     if (!schedules.ok) return;
@@ -121,7 +122,7 @@ describe("BarberCalendarView", () => {
   });
 
   it("provides a horizontally scrollable weekly view", async () => {
-    useClockStore.getState().setNow("2026-11-28T08:00:00+03:30");
+    useClockStore.getState().setNow(tehranIso("2026-11-28", "08:00:00"));
     renderCalendar();
     fireEvent.click(await screen.findByRole("button", { name: "نمای هفتگی" }));
 

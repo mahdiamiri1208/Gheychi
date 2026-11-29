@@ -66,12 +66,12 @@ export function BarberAppointmentIdentity({
       {href ? (
         <Link
           href={href}
-          className="block truncate font-bold text-text-strong hover:text-indigo-700"
+          className="block break-words font-bold text-text-strong hover:text-indigo-700"
         >
           {name}
         </Link>
       ) : (
-        <p className="truncate font-bold text-text-strong">{name}</p>
+        <p className="break-words font-bold text-text-strong">{name}</p>
       )}
       <div className="flex flex-wrap items-center gap-2">
         <BarberOriginBadge entry={entry} />

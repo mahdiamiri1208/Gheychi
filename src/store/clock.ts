@@ -4,6 +4,7 @@ import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import { DEMO_NOW, DEMO_STORE_VERSION } from "@/config/app";
 import { persistedJsonStorage } from "./persistence";
+import { isClockState } from "./validation";
 
 interface ClockStore {
   nowIso: string;
@@ -44,16 +45,14 @@ export const useClockStore = create<ClockStore>()(
       storage: persistedJsonStorage,
       skipHydration: true,
       migrate: () => ({ nowIso: DEMO_NOW, mode: "manual" }),
-      merge: (persistedState, currentState) => {
-        const persisted = persistedState as Partial<ClockStore> | undefined;
-        return persisted && typeof persisted.nowIso === "string"
+      merge: (persistedState, currentState) =>
+        isClockState(persistedState)
           ? {
               ...currentState,
-              nowIso: persisted.nowIso,
-              mode: persisted.mode === "manual" ? "manual" : "real",
+              nowIso: persistedState.nowIso,
+              mode: persistedState.mode,
             }
-          : currentState;
-      },
+          : currentState,
     },
   ),
 );

@@ -75,7 +75,7 @@ export function AppointmentCard({
             className="mt-0.5 size-4 shrink-0 text-indigo-600"
           />
           <div className="min-w-0">
-            <p className="truncate font-semibold text-text-strong">
+            <p className="break-words font-semibold text-text-strong">
               {appointment.serviceName}
             </p>
             <p className="mt-1 text-xs text-text-muted">

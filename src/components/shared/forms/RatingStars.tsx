@@ -1,6 +1,7 @@
 "use client";
 
 import { Star } from "lucide-react";
+import { policy } from "@/config/policy";
 import { messages } from "@/messages/fa";
 import { cn } from "@/utils/cn";
 import { toPersianDigits } from "@/utils/persian";
@@ -35,7 +36,7 @@ export function RatingStars({
         aria-label={`${label}: ${toPersianDigits(value)} ${messages.components.rating.star}`}
         className={cn("inline-flex items-center gap-1", className)}
       >
-        {Array.from({ length: 5 }, (_, index) => (
+        {Array.from({ length: policy.MAX_RATING }, (_, index) => (
           <Star
             key={index}
             aria-hidden="true"
@@ -57,7 +58,7 @@ export function RatingStars({
         {label}
       </legend>
       <div className="flex items-center gap-1">
-        {Array.from({ length: 5 }, (_, index) => {
+        {Array.from({ length: policy.MAX_RATING }, (_, index) => {
           const rating = index + 1;
           const selected = rating === value;
           return (

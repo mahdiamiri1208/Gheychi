@@ -1,5 +1,62 @@
 # Project Progress
 
+## Phase 6A — Quality Assurance & Polish
+
+### Completed
+
+- Audited SPEC sections 1–53 and the complete route map, recorded implemented/partial/deferred coverage in `docs/SPEC_COVERAGE.md`, and confirmed the excluded financial/future-feature surfaces did not leak into the product.
+- Added axe accessibility audits for phone login, OTP verification, booking, the Jalali calendar grid, barber calendar, confirmation dialog, customer application, and admin application review. All audits pass.
+- Added keyboard-only walkthroughs that complete the booking wizard, navigate/select Jalali dates, and verify dialog focus entry/Escape restoration. Dialog focus returns to its trigger.
+- Corrected the Jalali calendar's ARIA grid structure with proper row, columnheader, and gridcell ownership; icon-only controls retain Persian accessible names.
+- Added WCAG AA contrast tests for text, indigo, and status tokens. Darkened booked/amber/muted text tokens and added a darker peach icon token while preserving the core palette.
+- Added reduced-motion regression coverage for smooth scrolling, animations, iteration count, and transitions.
+- Audited RTL icon mirroring and logical properties; kept phone/OTP/codes LTR-isolated, Persian digits in UI output, Toman formatting centralized, and long names wrapping instead of truncating or overflowing.
+- Added Jalali leap-year, Nowruz, month-boundary, Gregorian-year-boundary, Saturday-first week, Persian-digit, and complete 30-minute time-grid tests.
+- Centralized `Asia/Tehran` and `+03:30` in `src/config/app.ts`; runtime, seed, UI, fixtures, and tests no longer duplicate the fixed timezone constants.
+- Added deep persisted-database validation, account-role-bound session validation, invalid-clock rejection, malformed JSON/legacy-version recovery tests, and hydration consistency tests.
+- Added architecture guards for domain purity, absence of browser network APIs, retired placeholders, and centralized interactive policy values. Removed the unused `RoutePlaceholder` component/messages and reused one `TIME_OPTIONS` grid.
+- Removed an unsupported 255-character blocked-time reason cap and prevented negative service prices from being silently normalized to positive values.
+- Reviewed every implemented route at 360px with browser structural/computed-style checks: RTL, one `h1`, Vazirmatn, indigo-50 page background, white 24px cards, and no page-level horizontal overflow. Representative desktop routes retained their sidebars and theme without overflow.
+- Found and fixed a long-unbroken-barber-name overflow in the booking step summary; a 160-character Persian name now renders at 360px with `scrollWidth` 345px.
+
+### Tests added
+
+- `src/features/accessibility/Accessibility.test.tsx` — seven axe audits.
+- `src/features/accessibility/Keyboard.test.tsx` — booking, calendar, and dialog keyboard walkthroughs.
+- `src/features/accessibility/Hydration.test.tsx` — login and persisted-profile hydration without mismatch.
+- `src/styles/tokens.test.ts` / `reduced-motion.test.ts` — WCAG AA token pairs and reduced-motion rules.
+- `src/utils/jalali.test.ts` / `time-grid.test.ts` — Jalali boundaries, leap year, week start, Persian labels, and full day grid.
+- `src/store/persistence.test.ts` — valid, corrupted, malformed, legacy, escalated-session, and invalid-clock recovery.
+- `src/architecture.test.ts` — domain purity, no network layer, no retired placeholders, and central policy values.
+- `BookingWizard.test.tsx` — long-name wrapping regression; the stale resumed-slot race now waits for the error before asserting the reset step.
+
+### Validation
+
+- `npm run typecheck` — passed.
+- `npm run lint` — passed, including logical-property RTL checks.
+- `npm run format:check` — passed.
+- `npm test` — passed twice consecutively: 46 test files, 267 tests.
+- `npm run build` — passed (32 routes generated).
+- `npm run check:production` — passed.
+- Browser structural/computed-style audit — all implemented routes passed at 360px; representative desktop workspace/public routes passed at 1280px.
+- Browser long-name stress test — public discovery/profile and booking remained within the 360px viewport after the booking-summary fix.
+
+### Deferred / remaining 6B
+
+- Playwright/E2E automation and a broader browser/device matrix.
+- Lighthouse performance, SEO, and best-practice runs.
+- README and final operator/demo documentation.
+- Any issues surfaced by those automated passes.
+- Existing product boundaries remain unchanged: real backend authorization, SMS, server-side indexing of persisted-only barbers, payments, and other SPEC exclusions are still deferred.
+
+### How to demo
+
+1. Run `npm install` and `npm run dev`.
+2. Run `npm test -- src/features/accessibility src/styles src/store/persistence.test.ts src/utils/jalali.test.ts src/architecture.test.ts` for the focused 6A regression set.
+3. Open `docs/SPEC_COVERAGE.md` for section-by-section coverage and the remaining 6B list.
+4. Use the browser keyboard only to complete `/customer/book/barber-arman`, open a date picker, and close a confirmation dialog with Escape.
+5. Use «ابزارهای نمونه» to switch among customer, barber, and admin routes and compare the shared indigo theme at narrow widths.
+
 ## Phase 5 — Admin & Barber Onboarding
 
 ### Completed

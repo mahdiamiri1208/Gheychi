@@ -13,6 +13,7 @@ import { messages } from "@/messages/fa";
 import { useClockStore } from "@/store/clock";
 import { useDemoDatabaseStore } from "@/store/database";
 import { useSessionStore } from "@/store/session";
+import { tehranIso } from "@/test/time";
 import { BarberAppointmentDetailsView } from "./BarberAppointmentDetailsView";
 import { BarberWorkspaceProvider } from "./BarberWorkspaceProvider";
 
@@ -29,7 +30,7 @@ function renderDetails() {
 beforeEach(() => {
   window.localStorage.clear();
   useDemoDatabaseStore.getState().replaceDatabase(createSeedDatabase());
-  useClockStore.getState().setNow("2026-11-28T08:00:00+03:30");
+  useClockStore.getState().setNow(tehranIso("2026-11-28", "08:00:00"));
   useSessionStore.getState().signIn(DEMO_IDS.users.barberArman, "BARBER");
 });
 

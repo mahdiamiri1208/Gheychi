@@ -7,6 +7,7 @@ import { CustomerAppointmentDetailsView } from "@/features/appointments/Customer
 import { useClockStore } from "@/store/clock";
 import { useDemoDatabaseStore } from "@/store/database";
 import { useSessionStore } from "@/store/session";
+import { tehranIso } from "@/test/time";
 import { BarberAppointmentsView } from "./BarberAppointmentsView";
 import { BarberCalendarView } from "./BarberCalendarView";
 import { BarberDashboardView } from "./BarberDashboardView";
@@ -15,7 +16,7 @@ import { BarberWorkspaceProvider } from "./BarberWorkspaceProvider";
 beforeEach(() => {
   window.localStorage.clear();
   useDemoDatabaseStore.getState().replaceDatabase(createSeedDatabase());
-  useClockStore.getState().setNow("2026-11-30T08:00:00+03:30");
+  useClockStore.getState().setNow(tehranIso("2026-11-30", "08:00:00"));
   useSessionStore.getState().signIn(DEMO_IDS.users.customer1, "CUSTOMER");
 });
 

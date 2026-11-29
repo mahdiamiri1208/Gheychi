@@ -22,6 +22,7 @@ import { Input } from "@/components/ui/Input";
 import { PersianDatePicker } from "@/components/ui/calendar/PersianDatePicker";
 import { Select } from "@/components/ui/Select";
 import { notify } from "@/components/ui/Toast";
+import { policy } from "@/config/policy";
 import { messages } from "@/messages/fa";
 import { services } from "@/services/client";
 import type { DomainErrorCode } from "@/domain/result";
@@ -34,6 +35,7 @@ import {
   weekDayIndex,
 } from "@/utils/jalali";
 import { toPersianDigits } from "@/utils/persian";
+import { TIME_OPTIONS } from "@/utils/time-grid";
 import { addMinutesToTime, isoInTehran } from "@/utils/time";
 import { BarberPageHeader } from "./BarberAppointmentBits";
 import { useBarberWorkspace } from "./BarberWorkspaceProvider";
@@ -45,12 +47,6 @@ interface BlockDraft {
   endTime: string;
   reason: string;
 }
-
-const timeOptions = Array.from({ length: 48 }, (_, index) => {
-  const minutes = index * 30;
-  const value = `${String(Math.floor(minutes / 60)).padStart(2, "0")}:${String(minutes % 60).padStart(2, "0")}`;
-  return { value, label: toPersianDigits(value) };
-});
 
 export function BarberBlockedTimesView({
   initialCreate = false,
@@ -80,7 +76,9 @@ export function BarberBlockedTimesView({
   );
   const [endTime, setEndTime] = useState(
     initialBlock?.endTime ??
-      (initialTime ? addMinutesToTime(initialTime, 30) : "10:00"),
+      (initialTime
+        ? addMinutesToTime(initialTime, policy.SLOT_MINUTES)
+        : "10:00"),
   );
   const [reason, setReason] = useState(initialBlock?.reason ?? "");
   const [drafts, setDrafts] = useState<BlockDraft[]>([
@@ -88,7 +86,9 @@ export function BarberBlockedTimesView({
       key: "draft-1",
       date: initialDate ?? today,
       startTime: initialTime ?? "09:00",
-      endTime: initialTime ? addMinutesToTime(initialTime, 30) : "10:00",
+      endTime: initialTime
+        ? addMinutesToTime(initialTime, policy.SLOT_MINUTES)
+        : "10:00",
       reason: "",
     },
   ]);
@@ -536,7 +536,7 @@ export function BarberBlockedTimesView({
                       <Select
                         label={copy.start}
                         value={draft.startTime}
-                        options={timeOptions}
+                        options={TIME_OPTIONS}
                         onValueChange={(value) =>
                           setDrafts((current) =>
                             current.map((item) =>
@@ -550,7 +550,7 @@ export function BarberBlockedTimesView({
                       <Select
                         label={copy.end}
                         value={draft.endTime}
-                        options={timeOptions}
+                        options={TIME_OPTIONS}
                         onValueChange={(value) =>
                           setDrafts((current) =>
                             current.map((item) =>
@@ -611,13 +611,13 @@ export function BarberBlockedTimesView({
                   <Select
                     label={copy.start}
                     value={startTime}
-                    options={timeOptions}
+                    options={TIME_OPTIONS}
                     onValueChange={setStartTime}
                   />
                   <Select
                     label={copy.end}
                     value={endTime}
-                    options={timeOptions}
+                    options={TIME_OPTIONS}
                     onValueChange={setEndTime}
                   />
                 </div>
@@ -626,7 +626,6 @@ export function BarberBlockedTimesView({
                   description={copy.privateHint}
                   placeholder={copy.reasonPlaceholder}
                   value={reason}
-                  maxLength={255}
                   onChange={(event) => setReason(event.target.value)}
                 />
               </>

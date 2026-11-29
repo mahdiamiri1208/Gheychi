@@ -22,6 +22,8 @@ import { Button } from "@/components/ui/Button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/Card";
 import { Textarea } from "@/components/ui/Textarea";
 import { notify } from "@/components/ui/Toast";
+import { appConfig } from "@/config/app";
+import { policy } from "@/config/policy";
 import { routes } from "@/config/routes";
 import { resolveNoShowDeadline } from "@/domain/policies";
 import { messages } from "@/messages/fa";
@@ -414,7 +416,7 @@ export function BarberAppointmentDetailsView({
                       <bdi dir="ltr" className="tabular-nums">
                         {toPersianDigits(
                           new Intl.DateTimeFormat("en-GB", {
-                            timeZone: "Asia/Tehran",
+                            timeZone: appConfig.timeZone,
                             hour: "2-digit",
                             minute: "2-digit",
                             hourCycle: "h23",
@@ -538,7 +540,7 @@ export function BarberAppointmentDetailsView({
             label={copy.reasonLabel}
             placeholder={copy.reasonPlaceholder}
             value={reason}
-            maxLength={255}
+            maxLength={policy.MAX_CANCELLATION_REASON_LENGTH}
             required
             disabled={pending}
             error={

@@ -119,7 +119,7 @@ export function CustomerDashboard() {
           className="absolute -end-16 -top-20 size-56 rounded-full bg-indigo-700/35 blur-3xl"
         />
         <div className="relative max-w-2xl">
-          <p className="text-sm font-semibold text-indigo-200">
+          <p className="break-words text-sm font-semibold text-indigo-200">
             {messages.customer.greeting}
             {messages.common.comma} {customer.name}
           </p>

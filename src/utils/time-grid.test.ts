@@ -1,3 +1,4 @@
+import { policy } from "@/config/policy";
 import { WeekDay } from "@/domain/weekday";
 import { describe, expect, it } from "vitest";
 import {
@@ -11,6 +12,7 @@ import {
   buildTimeGrid,
   fitsConsecutiveSlots,
   intervalOverlaps,
+  TIME_OPTIONS,
 } from "./time-grid";
 import {
   addDays,
@@ -37,6 +39,12 @@ describe("time utilities", () => {
 });
 
 describe("time-grid utilities", () => {
+  it("provides a complete Persian-labelled day on the configured grid", () => {
+    expect(TIME_OPTIONS).toHaveLength((24 * 60) / policy.SLOT_MINUTES);
+    expect(TIME_OPTIONS[0]).toEqual({ value: "00:00", label: "۰۰:۰۰" });
+    expect(TIME_OPTIONS.at(-1)).toEqual({ value: "23:30", label: "۲۳:۳۰" });
+  });
+
   it("builds only complete 30-minute grid entries", () => {
     expect(buildTimeGrid("09:00", "10:30")).toEqual([
       "09:00",

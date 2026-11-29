@@ -58,6 +58,14 @@ export function CalendarGrid({
     ...Array<number | null>(leadingCells).fill(null),
     ...Array.from({ length: dayCount }, (_, index) => index + 1),
   ];
+  const rows = Array.from(
+    { length: Math.ceil(cells.length / WEEK_DAYS.length) },
+    (_, rowIndex) =>
+      cells.slice(
+        rowIndex * WEEK_DAYS.length,
+        (rowIndex + 1) * WEEK_DAYS.length,
+      ),
+  );
 
   const moveMonth = (amount: number) => {
     if (month === 12 && amount === 1) onMonthChange(year + 1, 1);
@@ -91,74 +99,88 @@ export function CalendarGrid({
       <div
         role="grid"
         aria-label={`${messages.components.calendar.title}، ${monthName}`}
-        className="grid grid-cols-7 gap-1"
+        className="space-y-1"
       >
-        {WEEK_DAYS.map((day) => (
+        <div role="row" className="grid grid-cols-7 gap-1">
+          {WEEK_DAYS.map((day) => (
+            <div
+              key={day}
+              role="columnheader"
+              className="flex min-h-9 items-center justify-center text-[11px] font-medium text-text-muted"
+            >
+              {weekDayLabel(day)}
+            </div>
+          ))}
+        </div>
+        {rows.map((row, rowIndex) => (
           <div
-            key={day}
-            role="columnheader"
-            className="flex min-h-9 items-center justify-center text-[11px] font-medium text-text-muted"
+            key={`week-row-${rowIndex}`}
+            role="row"
+            className="grid grid-cols-7 gap-1"
           >
-            {weekDayLabel(day)}
+            {row.map((day, columnIndex) => {
+              if (day === null) {
+                return (
+                  <span
+                    key={`empty-${rowIndex}-${columnIndex}`}
+                    role="gridcell"
+                    aria-hidden="true"
+                    className="min-h-12"
+                  />
+                );
+              }
+              const isoDate = isoForDay(year, month, day);
+              const meta = getDateMeta?.(isoDate);
+              const disabled =
+                meta?.disabled ||
+                Boolean(
+                  (minDate && isoDate < minDate) ||
+                  (maxDate && isoDate > maxDate),
+                );
+              const selected = selectedDate === isoDate;
+              const state = meta?.state;
+              const stateLabel = state
+                ? messages.components.calendar.dateStatus[state]
+                : undefined;
+              const dateLabel = `${weekDayLabel(weekDayIndex(isoDate))}، ${toPersianDigits(day)} ${monthName}${stateLabel ? `، ${stateLabel}` : ""}`;
+
+              return (
+                <button
+                  key={isoDate}
+                  type="button"
+                  role="gridcell"
+                  aria-label={dateLabel}
+                  aria-selected={selected}
+                  aria-current={todayDate === isoDate ? "date" : undefined}
+                  disabled={disabled}
+                  onClick={() => onSelect(isoDate)}
+                  className={cn(
+                    "relative mx-auto flex min-h-14 min-w-11 flex-col items-center justify-center rounded-2xl px-1 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed",
+                    state === "closed" &&
+                      "text-cancelled line-through opacity-60",
+                    state === "busy" && "text-warning",
+                    state === "available" && "text-completed",
+                    selected &&
+                      "bg-indigo-900 text-white shadow-sm hover:bg-indigo-900",
+                    !selected && !disabled && "hover:bg-indigo-50",
+                    disabled && !selected && "opacity-35",
+                  )}
+                >
+                  <span>{toPersianDigits(day)}</span>
+                  {state && !selected ? (
+                    <span className="mt-0.5 text-[8px] font-medium leading-none">
+                      {state === "available"
+                        ? messages.components.calendar.dateStatus.availableShort
+                        : state === "busy"
+                          ? messages.components.calendar.dateStatus.busyShort
+                          : messages.components.calendar.dateStatus.closedShort}
+                    </span>
+                  ) : null}
+                </button>
+              );
+            })}
           </div>
         ))}
-        {cells.map((day, index) => {
-          if (day === null)
-            return (
-              <span
-                key={`empty-${index}`}
-                aria-hidden="true"
-                className="min-h-12"
-              />
-            );
-          const isoDate = isoForDay(year, month, day);
-          const meta = getDateMeta?.(isoDate);
-          const disabled =
-            meta?.disabled ||
-            Boolean(
-              (minDate && isoDate < minDate) || (maxDate && isoDate > maxDate),
-            );
-          const selected = selectedDate === isoDate;
-          const state = meta?.state;
-          const stateLabel = state
-            ? messages.components.calendar.dateStatus[state]
-            : undefined;
-          const dateLabel = `${weekDayLabel(weekDayIndex(isoDate))}، ${toPersianDigits(day)} ${monthName}${stateLabel ? `، ${stateLabel}` : ""}`;
-
-          return (
-            <button
-              key={isoDate}
-              type="button"
-              role="gridcell"
-              aria-label={dateLabel}
-              aria-selected={selected}
-              aria-current={todayDate === isoDate ? "date" : undefined}
-              disabled={disabled}
-              onClick={() => onSelect(isoDate)}
-              className={cn(
-                "relative mx-auto flex min-h-14 min-w-11 flex-col items-center justify-center rounded-2xl px-1 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed",
-                state === "closed" && "text-cancelled line-through opacity-60",
-                state === "busy" && "text-warning",
-                state === "available" && "text-completed",
-                selected &&
-                  "bg-indigo-900 text-white shadow-sm hover:bg-indigo-900",
-                !selected && !disabled && "hover:bg-indigo-50",
-                disabled && !selected && "opacity-35",
-              )}
-            >
-              <span>{toPersianDigits(day)}</span>
-              {state && !selected ? (
-                <span className="mt-0.5 text-[8px] font-medium leading-none">
-                  {state === "available"
-                    ? messages.components.calendar.dateStatus.availableShort
-                    : state === "busy"
-                      ? messages.components.calendar.dateStatus.busyShort
-                      : messages.components.calendar.dateStatus.closedShort}
-                </span>
-              ) : null}
-            </button>
-          );
-        })}
       </div>
     </div>
   );

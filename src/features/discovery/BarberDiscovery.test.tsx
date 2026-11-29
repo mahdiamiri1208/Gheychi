@@ -6,6 +6,7 @@ import { createSeedDatabase } from "@/mocks/seed";
 import { createSeedRepository } from "@/repositories/public-seed";
 import { services } from "@/services/client";
 import { useDemoDatabaseStore } from "@/store/database";
+import { tehranIso } from "@/test/time";
 import { todayHoursLabel } from "@/utils/schedule";
 import { BarberDiscovery } from "./BarberDiscovery";
 import { PersistedPublicBarberProfile } from "./PersistedPublicBarberProfile";
@@ -18,7 +19,7 @@ vi.mock("next/navigation", () => ({
 
 function initialCatalog(): PublicBarberCardData[] {
   const repository = createSeedRepository();
-  const now = new Date("2026-11-28T10:00:00+03:30");
+  const now = new Date(tehranIso("2026-11-28", "10:00:00"));
   return repository.listBarbers().map((barber) => {
     const schedule = repository.listSchedules(barber.id);
     return {

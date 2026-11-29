@@ -1,3 +1,4 @@
+import { APP_UTC_OFFSET } from "@/config/app";
 import { WeekDay } from "@/domain/weekday";
 import { expect } from "vitest";
 import type { DomainErrorCode, Result } from "@/domain/result";
@@ -23,7 +24,7 @@ export const TEST_NOW = tehranDateTime(TEST_DATE, "08:00");
 export function at(date: string, time: string): Date {
   return time.length === 5
     ? tehranDateTime(date, time)
-    : new Date(`${date}T${time}+03:30`);
+    : new Date(`${date}T${time}${APP_UTC_OFFSET}`);
 }
 
 export function makeAppointment(

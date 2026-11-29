@@ -65,7 +65,7 @@ export function BarberProfileView() {
       <BarberPageHeader title={copy.title} description={copy.description} />
       <Card>
         <CardHeader>
-          <CardTitle>{data.barber.name}</CardTitle>
+          <CardTitle className="break-words">{data.barber.name}</CardTitle>
         </CardHeader>
         <CardContent className="space-y-6">
           <p className="rounded-2xl bg-indigo-50 p-3 text-sm text-text-muted">

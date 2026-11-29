@@ -52,13 +52,13 @@ export function DevToolsPanel() {
   const activeRole = session?.activeSessionRoles[0];
   const now = new Date(nowIso);
   const date = new Intl.DateTimeFormat("en-CA", {
-    timeZone: "Asia/Tehran",
+    timeZone: appConfig.timeZone,
     year: "numeric",
     month: "2-digit",
     day: "2-digit",
   }).format(now);
   const time = new Intl.DateTimeFormat("en-GB", {
-    timeZone: "Asia/Tehran",
+    timeZone: appConfig.timeZone,
     hour: "2-digit",
     minute: "2-digit",
     hourCycle: "h23",

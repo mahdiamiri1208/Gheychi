@@ -7,6 +7,7 @@ import { Role, type MockSession } from "@/domain/types";
 import { useDemoDatabaseStore } from "./database";
 import { persistedJsonStorage } from "./persistence";
 import { clearAuthSessionStorage } from "@/utils/auth-intent";
+import { isMockSession } from "./validation";
 
 interface SessionStore {
   session: MockSession | null;
@@ -59,9 +60,14 @@ export const useSessionStore = create<SessionStore>()(
       merge: (persistedState, currentState) => {
         const persisted = persistedState as
           { session?: MockSession | null } | undefined;
-        return persisted && "session" in persisted
-          ? { ...currentState, session: persisted.session ?? null }
-          : currentState;
+        if (!persisted || !("session" in persisted)) return currentState;
+        const users = useDemoDatabaseStore.getState().database.users;
+        const session = persisted.session;
+        return {
+          ...currentState,
+          session:
+            session === null || isMockSession(session, users) ? session : null,
+        };
       },
     },
   ),

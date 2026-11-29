@@ -6,6 +6,7 @@ import {
   ConfirmationStatus,
 } from "@/domain/types";
 import { createClientRepository } from "@/repositories/mock";
+import { tehranIso } from "@/test/time";
 import { addDays } from "@/utils/jalali";
 import { createApplicationServices, createServiceRepositoryBundle } from ".";
 
@@ -15,7 +16,7 @@ function setup() {
   const client = createClientRepository();
   const services = createApplicationServices(
     createServiceRepositoryBundle(client),
-    () => new Date("2026-11-28T08:00:00+03:30"),
+    () => new Date(tehranIso("2026-11-28", "08:00:00")),
   );
   return { client, services };
 }

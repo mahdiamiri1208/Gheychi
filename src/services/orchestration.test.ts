@@ -11,12 +11,13 @@ import {
 } from "@/domain/types";
 import { DEMO_IDS } from "@/mocks/scenarios";
 import { createClientRepository } from "@/repositories/mock";
+import { tehranIso } from "@/test/time";
 import {
   createApplicationServices,
   createServiceRepositoryBundle,
 } from "./index";
 
-const TEST_NOW = new Date("2026-11-28T08:00:00+03:30");
+const TEST_NOW = new Date(tehranIso("2026-11-28", "08:00:00"));
 
 function setup() {
   const client = createClientRepository();

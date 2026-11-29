@@ -85,7 +85,7 @@ export function BookingSummary({
             <dt className="text-sm text-text-muted">{row.label}</dt>
             <dd
               dir={row.ltr ? "ltr" : undefined}
-              className="text-sm font-semibold text-text-strong"
+              className="min-w-0 break-words text-sm font-semibold text-text-strong"
             >
               {row.value}
             </dd>
@@ -95,7 +95,7 @@ export function BookingSummary({
           <dt className="text-sm text-text-muted">
             {messages.customer.booking.customerIdentity}
           </dt>
-          <dd className="text-end text-sm font-semibold text-text-strong">
+          <dd className="min-w-0 break-words text-end text-sm font-semibold text-text-strong">
             <span>{customerName}</span>
             {customerPhone ? (
               <span

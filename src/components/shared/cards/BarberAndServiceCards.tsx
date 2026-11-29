@@ -56,7 +56,7 @@ export function BarberCard({
           {initials(barber.name)}
         </div>
         <div className="min-w-0 flex-1">
-          <CardTitle className="truncate text-lg">{barber.name}</CardTitle>
+          <CardTitle className="break-words text-lg">{barber.name}</CardTitle>
           {hoursNode ??
             (hoursLabel ? (
               <p className="mt-1 flex items-center gap-1.5 text-xs leading-5 text-text-muted">
@@ -67,7 +67,7 @@ export function BarberCard({
         </div>
         <Scissors
           aria-hidden="true"
-          className="size-5 shrink-0 text-peach-500"
+          className="size-5 shrink-0 text-peach-700"
         />
       </CardHeader>
       <CardContent className="flex flex-1 flex-col">
@@ -150,7 +150,9 @@ export function ServiceCard({
     >
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-center gap-2">
-          <h3 className="font-bold text-text-strong">{service.name}</h3>
+          <h3 className="break-words font-bold text-text-strong">
+            {service.name}
+          </h3>
           {selected ? (
             <Badge variant="brand">{messages.common.selected}</Badge>
           ) : null}

@@ -1,4 +1,5 @@
 import { policy } from "@/config/policy";
+import { toPersianDigits } from "./persian";
 import { minutesToTime, rangesOverlap, timeToMinutes } from "./time";
 
 export function buildTimeGrid(startTime: string, endTime: string): string[] {
@@ -37,3 +38,8 @@ export function intervalOverlaps(
 ): boolean {
   return rangesOverlap(startA, endA, startB, endB);
 }
+
+export const TIME_OPTIONS = buildTimeGrid("00:00", "24:00").map((value) => ({
+  value,
+  label: toPersianDigits(value),
+}));

@@ -57,6 +57,16 @@
 - The barber profile is read-only. Default working hours are shown as profile metadata; the weekly schedule remains the availability source of truth.
 - Blocked-time reasons are private to barber workspace screens and are never included in availability projections or public seed data.
 
+## Phase 6A quality assurance
+
+- `APP_TIME_ZONE` and `APP_UTC_OFFSET` in `src/config/app.ts` are the single fixed-timezone constants. Iran is still treated as UTC+03:30 because the current civil calendar does not observe daylight-saving time.
+- The 6A contrast adjustment darkens muted text, booked blue, and amber warning/arrival text to meet WCAG AA on their actual soft backgrounds. `peach-700` is used for meaningful icons while the original `peach-500` remains available as a decorative core token.
+- Axe runs in jsdom with its color-contrast rule disabled because canvas/layout color sampling is not reliable there; `src/styles/tokens.test.ts` independently calculates and enforces the required token contrast ratios.
+- Persisted demo data is validated structurally before hydration. Invalid nested records, role-escalating sessions, invalid clock values, malformed JSON, and legacy store versions fall back to seed/null/current-safe state. This remains prototype resilience, not backend validation.
+- The Phase 6A visual pass used browser structural and computed-style checks across all routes at 360px plus representative desktop routes. No screenshot or Lighthouse claim is made; those automated visual/performance passes remain 6B work.
+- Blocked-time reasons have no invented frontend maximum length. The 255-character limit remains only where the SPEC defines it for barber cancellation reasons.
+- Service price input preserves a negative sign long enough for domain validation to reject it instead of silently stripping the sign and accepting a positive amount.
+
 ## Phase 5 admin and barber onboarding
 
 - Application services require an explicit mock session. Customer list/get operations are scoped to `session.userId`; admin list/get/review operations require active `ADMIN`; submission cannot spoof another `userId`. These checks remain prototype-only and must be repeated by authenticated backend endpoints.

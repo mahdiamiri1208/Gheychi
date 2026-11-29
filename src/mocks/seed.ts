@@ -1,4 +1,4 @@
-import { appConfig, DEMO_NOW, DEMO_TODAY } from "../config/app";
+import { APP_UTC_OFFSET, appConfig, DEMO_NOW, DEMO_TODAY } from "../config/app";
 import { policy } from "../config/policy";
 import { WEEK_DAYS } from "../domain/weekday";
 import {
@@ -50,7 +50,7 @@ const dates = {
 } as const;
 
 function tehranIso(date: string, time: string): string {
-  return `${date}T${time}:00+03:30`;
+  return `${date}T${time}:00${APP_UTC_OFFSET}`;
 }
 
 function shiftDemoNow(minutes: number): string {
@@ -60,7 +60,7 @@ function shiftDemoNow(minutes: number): string {
     DEMO_NOW.slice(0, 10),
     Math.floor(shiftedMinutes / 1440),
   );
-  return `${shiftedDate}T${minutesToTime(shiftedMinutes)}:00.000+03:30`;
+  return `${shiftedDate}T${minutesToTime(shiftedMinutes)}:00.000${APP_UTC_OFFSET}`;
 }
 
 function buildWeeklySchedule(

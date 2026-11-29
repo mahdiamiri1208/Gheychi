@@ -12,6 +12,7 @@ import { DEMO_IDS } from "@/mocks/scenarios";
 import { createSeedDatabase } from "@/mocks/seed";
 import { useClockStore } from "@/store/clock";
 import { useDemoDatabaseStore } from "@/store/database";
+import { tehranIso } from "@/test/time";
 import { CustomerCancellationControl } from "./CustomerCancellationControl";
 
 function appointmentFixture() {
@@ -52,7 +53,7 @@ describe("CustomerCancellationControl", () => {
       within(dialog).getByRole("button", { name: "نگه داشتن نوبت" }),
     );
 
-    useClockStore.getState().setNow("2026-11-29T10:30:00+03:30");
+    useClockStore.getState().setNow(tehranIso("2026-11-29", "10:30:00"));
     fireEvent.click(screen.getByRole("button", { name: "لغو نوبت" }));
     dialog = await screen.findByRole("dialog");
     expect(within(dialog).getByText("لغو دیرهنگام مشتری")).toBeInTheDocument();

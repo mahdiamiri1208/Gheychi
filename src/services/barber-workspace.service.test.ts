@@ -9,6 +9,7 @@ import {
 } from "@/domain/types";
 import type { DomainErrorCode, Result } from "@/domain/result";
 import { createClientRepository } from "@/repositories/mock";
+import { tehranIso } from "@/test/time";
 import {
   bookingOrigin,
   buildBarberDashboard,
@@ -20,7 +21,7 @@ const MONDAY = "2026-11-30";
 const TUESDAY = "2026-12-01";
 const TOMORROW = "2026-11-29";
 
-function setup(now = "2026-11-28T08:00:00+03:30") {
+function setup(now = tehranIso("2026-11-28", "08:00:00")) {
   const client = createClientRepository();
   let current = new Date(now);
   const services = createApplicationServices(
@@ -105,7 +106,7 @@ describe("barber workspace snapshot and dashboard", () => {
     );
     const dashboard = buildBarberDashboard(
       snapshot,
-      new Date("2026-11-28T10:00:00+03:30"),
+      new Date(tehranIso("2026-11-28", "10:00:00")),
     );
 
     expect(dashboard.today).toBe("2026-11-28");
@@ -268,7 +269,7 @@ describe("manual guest booking and lifecycle ownership", () => {
 
 describe("cross-workspace customer booking consistency", () => {
   it("appears in barber dashboard, list and calendar availability with CUSTOMER origin", () => {
-    const { services, setNow } = setup("2026-11-30T08:00:00+03:30");
+    const { services, setNow } = setup(tehranIso("2026-11-30", "08:00:00"));
     const booked = unwrap(
       services.appointments.bookCustomer({
         id: "apt-cross-workspace",
@@ -290,7 +291,7 @@ describe("cross-workspace customer booking consistency", () => {
 
     const dashboard = buildBarberDashboard(
       snapshot,
-      new Date("2026-11-30T08:00:00+03:30"),
+      new Date(tehranIso("2026-11-30", "08:00:00")),
     );
     expect(
       dashboard.todayAppointments.some(
@@ -322,7 +323,7 @@ describe("cross-workspace customer booking consistency", () => {
         services.appointments.listByCustomerId(DEMO_IDS.customers.customer1),
       ).some((appointment) => appointment.id === booked.id),
     ).toBe(true);
-    setNow("2026-11-30T08:01:00+03:30");
+    setNow(tehranIso("2026-11-30", "08:01:00"));
   });
 });
 

@@ -17,6 +17,7 @@ import { services } from "@/services/client";
 import { useClockStore } from "@/store/clock";
 import { useDemoDatabaseStore } from "@/store/database";
 import { useSessionStore } from "@/store/session";
+import { tehranIso } from "@/test/time";
 import { formatJalaliDate } from "@/utils/jalali";
 import { toPersianDigits } from "@/utils/persian";
 import { CustomerRescheduleView } from "./CustomerRescheduleView";
@@ -55,7 +56,7 @@ afterEach(() => {
 
 describe("CustomerRescheduleView", () => {
   it("shows the cutoff error without invalid reschedule controls", async () => {
-    useClockStore.getState().setNow("2026-11-28T10:31:00+03:30");
+    useClockStore.getState().setNow(tehranIso("2026-11-28", "10:31:00"));
 
     render(
       <CustomerRescheduleView

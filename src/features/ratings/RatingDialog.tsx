@@ -5,6 +5,7 @@ import { RatingStars } from "@/components/shared/forms/RatingStars";
 import { Button } from "@/components/ui/Button";
 import { Dialog, DialogContent } from "@/components/ui/Dialog";
 import { notify } from "@/components/ui/Toast";
+import { policy } from "@/config/policy";
 import type { DomainErrorCode } from "@/domain/result";
 import type { Appointment, RaterType } from "@/domain/types";
 import { messages } from "@/messages/fa";
@@ -48,7 +49,10 @@ function RatingDialogBody({
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<DomainErrorCode | null>(null);
   const isCustomer = raterType === "CUSTOMER";
-  const validRating = Number.isInteger(rating) && rating >= 1 && rating <= 5;
+  const validRating =
+    Number.isInteger(rating) &&
+    rating >= policy.MIN_RATING &&
+    rating <= policy.MAX_RATING;
   const customerName =
     appointment.customerName ?? appointment.guestName ?? messages.nav.customer;
 

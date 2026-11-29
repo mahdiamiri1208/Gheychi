@@ -4,6 +4,7 @@ import { DEMO_IDS } from "@/mocks/scenarios";
 import { createSeedDatabase } from "@/mocks/seed";
 import { useClockStore } from "@/store/clock";
 import { useDemoDatabaseStore } from "@/store/database";
+import { tehranIso } from "@/test/time";
 import { BarberCard } from "./cards/BarberAndServiceCards";
 import { TodayHours } from "./TodayHours";
 
@@ -13,7 +14,7 @@ const schedule = createSeedDatabase().schedules.filter(
 
 beforeEach(() => {
   useDemoDatabaseStore.getState().replaceDatabase(createSeedDatabase());
-  useClockStore.getState().setNow("2026-11-29T10:00:00+03:30");
+  useClockStore.getState().setNow(tehranIso("2026-11-29", "10:00:00"));
 });
 
 afterEach(cleanup);

@@ -63,10 +63,6 @@ export const messages = {
     demonstrationOnly: "نسخه نمایشی؛ داده‌ها فقط در همین مرورگر ذخیره می‌شوند.",
   },
   foundation: {
-    prototypeBadge: "پایه‌ی نسخه نمایشی",
-    phasePlaceholder: "این بخش در فاز بعد تکمیل می‌شود",
-    phasePlaceholderDescription:
-      "مسیر، چیدمان، کنترل دسترسی و سیستم طراحی آماده است؛ امکانات عملیاتی این صفحه در فاز مربوط به آن پیاده‌سازی می‌شود.",
     adminName: "مدیر سیستم",
     account: "حساب کاربری",
   },

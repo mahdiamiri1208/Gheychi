@@ -62,13 +62,13 @@ export function PersistedPublicBarberProfile({
           {initials}
         </div>
         <div className="min-w-0 flex-1 space-y-2">
-          <div className="flex items-center gap-2 text-peach-500">
+          <div className="flex items-center gap-2 text-peach-700">
             <Scissors aria-hidden="true" className="size-5" />
             <span className="text-xs font-semibold text-indigo-700">
               {messages.nav.barber}
             </span>
           </div>
-          <h1 className="text-2xl font-bold sm:text-3xl">
+          <h1 className="break-words text-2xl font-bold sm:text-3xl">
             {entry.barber.name}
           </h1>
           <TodayHours

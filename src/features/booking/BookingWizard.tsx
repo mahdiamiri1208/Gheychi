@@ -725,7 +725,7 @@ export function BookingWizard({ barberId }: BookingWizardProps) {
                 <p className="text-xs font-semibold text-text-muted">
                   {messages.customer.booking.selectedBarber}
                 </p>
-                <p className="mt-1 text-lg font-bold text-text-strong">
+                <p className="mt-1 break-words text-lg font-bold text-text-strong">
                   {barber.name}
                 </p>
                 <TodayHours
@@ -1011,7 +1011,7 @@ export function BookingWizard({ barberId }: BookingWizardProps) {
           <p className="text-xs font-semibold text-indigo-700">
             {messages.customer.booking.title}
           </p>
-          <h1 className="mt-2 truncate text-2xl font-bold text-text-strong">
+          <h1 className="mt-2 break-words text-2xl font-bold text-text-strong">
             {barber.name}
           </h1>
           <TodayHours

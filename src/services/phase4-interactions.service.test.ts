@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { DEMO_IDS } from "@/mocks/scenarios";
 import { createClientRepository } from "@/repositories/mock";
+import { tehranIso } from "@/test/time";
 import { createApplicationServices, createServiceRepositoryBundle } from ".";
 import type { DomainErrorCode, Result } from "@/domain/result";
 import {
@@ -10,7 +11,7 @@ import {
   type MockSession,
 } from "@/domain/types";
 
-const DEMO = "2026-11-28T10:00:00+03:30";
+const DEMO = tehranIso("2026-11-28", "10:00:00");
 
 function setup(now = DEMO) {
   const client = createClientRepository();
@@ -46,9 +47,9 @@ describe("Phase 4 scripted appointment interactions", () => {
   it("reschedules at T-121 and T-120, blocks T-119, and consumes one allowance", () => {
     const target = { date: "2026-11-29", time: "12:00" };
     const cases = [
-      { now: "2026-11-28T10:29:00+03:30", allowed: true },
-      { now: "2026-11-28T10:30:00+03:30", allowed: true },
-      { now: "2026-11-28T10:31:00+03:30", allowed: false },
+      { now: tehranIso("2026-11-28", "10:29:00"), allowed: true },
+      { now: tehranIso("2026-11-28", "10:30:00"), allowed: true },
+      { now: tehranIso("2026-11-28", "10:31:00"), allowed: false },
     ];
 
     for (const entry of cases) {
@@ -81,7 +82,7 @@ describe("Phase 4 scripted appointment interactions", () => {
   });
 
   it("lets a T-30 delay remedy bypass the cutoff without consuming allowance", () => {
-    const { services } = setup("2026-11-28T10:00:00+03:30");
+    const { services } = setup(tehranIso("2026-11-28", "10:00:00"));
     const before = unwrap(
       services.appointments.getWithState(
         DEMO_IDS.appointments.bookedDelayRemedy,
@@ -108,7 +109,7 @@ describe("Phase 4 scripted appointment interactions", () => {
   });
 
   it("shows an announced delay immediately and classifies cancellation as BARBER_DELAY", () => {
-    const { services } = setup("2026-11-28T12:00:00+03:30");
+    const { services } = setup(tehranIso("2026-11-28", "12:00:00"));
     const delayed = unwrap(
       services.appointmentDelay.applyDelay(
         {
@@ -140,7 +141,7 @@ describe("Phase 4 scripted appointment interactions", () => {
   });
 
   it("does not shorten an established no-show deadline after reducing or removing delay", () => {
-    const { services } = setup("2026-11-28T12:00:00+03:30");
+    const { services } = setup(tehranIso("2026-11-28", "12:00:00"));
     const announced = unwrap(
       services.appointmentDelay.applyDelay(
         {
@@ -178,7 +179,7 @@ describe("Phase 4 scripted appointment interactions", () => {
   });
 
   it("blocks no-show before the deadline and applies accepted/guest review states", () => {
-    const accepted = setup("2026-11-28T11:44:00+03:30");
+    const accepted = setup(tehranIso("2026-11-28", "11:44:00"));
     expect(
       accepted.services.noShowReviews.markNoShow({
         appointmentId: DEMO_IDS.appointments.noShowAcceptedBooked,
@@ -187,7 +188,7 @@ describe("Phase 4 scripted appointment interactions", () => {
       }),
     ).toEqual({ ok: false, error: "NO_SHOW_TOO_EARLY" });
 
-    accepted.setNow("2026-11-28T11:45:00+03:30");
+    accepted.setNow(tehranIso("2026-11-28", "11:45:00"));
     const marked = unwrap(
       accepted.services.noShowReviews.markNoShow({
         appointmentId: DEMO_IDS.appointments.noShowAcceptedBooked,
@@ -218,7 +219,7 @@ describe("Phase 4 scripted appointment interactions", () => {
       error: "NO_SHOW_RESPONSE_ALREADY_SUBMITTED",
     });
 
-    const disputed = setup("2026-11-28T11:45:00+03:30");
+    const disputed = setup(tehranIso("2026-11-28", "11:45:00"));
     const disputedReport = unwrap(
       disputed.services.noShowReviews.markNoShow({
         appointmentId: DEMO_IDS.appointments.noShowAcceptedBooked,
@@ -236,7 +237,7 @@ describe("Phase 4 scripted appointment interactions", () => {
     expect(dispute.penaltyApplied).toBe(false);
     expect(dispute.internalState.noShowPenaltyApplied).toBe(false);
 
-    const guest = setup("2026-11-28T12:45:00+03:30");
+    const guest = setup(tehranIso("2026-11-28", "12:45:00"));
     const guestReport = unwrap(
       guest.services.noShowReviews.markNoShow({
         appointmentId: DEMO_IDS.appointments.noShowGuestBooked,
@@ -399,7 +400,7 @@ describe("Phase 4 scripted appointment interactions", () => {
       ),
     ).toEqual({ ok: false, error: "CONFIRMATION_ATTEMPTS_EXCEEDED" });
 
-    const expired = setup("2026-11-30T12:15:00+03:30");
+    const expired = setup(tehranIso("2026-11-30", "12:15:00"));
     const state = unwrap(
       expired.services.historicalConfirmations.getState(
         DEMO_IDS.appointments.confirmationPending,
@@ -422,7 +423,7 @@ describe("Phase 4 scripted appointment interactions", () => {
 
 describe("Phase 4 ownership boundaries", () => {
   it("denies barber-side actions for another barber's appointment", () => {
-    const { services } = setup("2026-11-28T11:45:00+03:30");
+    const { services } = setup(tehranIso("2026-11-28", "11:45:00"));
     expect(
       services.appointmentDelay.applyDelay(
         {

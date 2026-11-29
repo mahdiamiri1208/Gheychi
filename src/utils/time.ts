@@ -1,3 +1,5 @@
+import { APP_TIME_ZONE, APP_UTC_OFFSET } from "@/config/app";
+
 export function timeToMinutes(time: string): number {
   const [hours, minutes] = time.split(":").map(Number);
   return hours * 60 + minutes;
@@ -31,7 +33,7 @@ export function rangesOverlap(
 }
 
 export function tehranDateTime(date: string, time: string): Date {
-  return new Date(`${date}T${time}:00+03:30`);
+  return new Date(`${date}T${time}:00${APP_UTC_OFFSET}`);
 }
 
 export function appointmentStartAt(appointment: {
@@ -43,7 +45,7 @@ export function appointmentStartAt(appointment: {
 
 export function isoInTehran(date: Date): string {
   return new Intl.DateTimeFormat("sv-SE", {
-    timeZone: "Asia/Tehran",
+    timeZone: APP_TIME_ZONE,
     year: "numeric",
     month: "2-digit",
     day: "2-digit",

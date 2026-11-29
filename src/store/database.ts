@@ -3,42 +3,15 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import { DEMO_STORE_VERSION } from "@/config/app";
-import { isWeekDay } from "@/domain/weekday";
 import type { DemoDatabase } from "@/domain/types";
 import { createSeedDatabase } from "@/mocks/seed";
 import { persistedJsonStorage } from "./persistence";
+import { isDemoDatabase } from "./validation";
 
 interface DemoDatabaseStore {
   database: DemoDatabase;
   replaceDatabase: (database: DemoDatabase) => void;
   resetDatabase: () => void;
-}
-
-function isDemoDatabase(value: unknown): value is DemoDatabase {
-  if (!value || typeof value !== "object") return false;
-  const candidate = value as Partial<DemoDatabase>;
-  return (
-    Array.isArray(candidate.users) &&
-    Array.isArray(candidate.customers) &&
-    Array.isArray(candidate.barbers) &&
-    Array.isArray(candidate.services) &&
-    Array.isArray(candidate.appointments) &&
-    Array.isArray(candidate.appointmentInternalStates) &&
-    Array.isArray(candidate.schedules) &&
-    candidate.schedules.every(
-      (schedule) =>
-        schedule &&
-        typeof schedule.barberId === "string" &&
-        isWeekDay(schedule.day),
-    ) &&
-    Array.isArray(candidate.blockedTimes) &&
-    Array.isArray(candidate.applications) &&
-    Array.isArray(candidate.claims) &&
-    Array.isArray(candidate.ratings) &&
-    Array.isArray(candidate.noShowReports) &&
-    Array.isArray(candidate.otpChallenges) &&
-    Array.isArray(candidate.historicalConfirmations)
-  );
 }
 
 export const useDemoDatabaseStore = create<DemoDatabaseStore>()(

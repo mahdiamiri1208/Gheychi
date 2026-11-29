@@ -14,6 +14,7 @@ import { addDays, weekDayIndex } from "../utils/jalali";
 import { addMinutesToTime, rangesOverlap, timeToMinutes } from "../utils/time";
 import { getWeeklySchedules } from "../repositories/schedule-access";
 import { createSeedDatabase, resetDemoData } from "./seed";
+import { tehranIso } from "@/test/time";
 import { DEMO_IDS } from "./scenarios";
 
 function internalState(database: DemoDatabase, appointmentId: string) {
@@ -44,7 +45,7 @@ describe("createSeedDatabase", () => {
       first,
       DEMO_IDS.appointments.delayedArrived,
     ).delayHistory.push({
-      at: `${DEMO_TODAY}T10:00:00+03:30`,
+      at: tehranIso(DEMO_TODAY, "10:00:00"),
       delayMinutes: 20,
       action: "UPDATED",
     });
@@ -363,8 +364,14 @@ describe("createSeedDatabase", () => {
     });
 
     for (const [appointmentId, deadline] of [
-      [DEMO_IDS.appointments.noShowAcceptedBooked, "2026-11-28T11:45:00+03:30"],
-      [DEMO_IDS.appointments.noShowGuestBooked, "2026-11-28T12:45:00+03:30"],
+      [
+        DEMO_IDS.appointments.noShowAcceptedBooked,
+        tehranIso(DEMO_TODAY, "11:45:00"),
+      ],
+      [
+        DEMO_IDS.appointments.noShowGuestBooked,
+        tehranIso(DEMO_TODAY, "12:45:00"),
+      ],
     ] as const) {
       const appointment = database.appointments.find(
         (candidate) => candidate.id === appointmentId,

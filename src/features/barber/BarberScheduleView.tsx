@@ -18,18 +18,9 @@ import { validateWeeklySchedule } from "@/domain/policies";
 import { WEEK_DAYS, type WeekDay, type WeeklySchedule } from "@/domain/types";
 import { formatJalaliDate, weekDayLabel } from "@/utils/jalali";
 import { toPersianDigits } from "@/utils/persian";
+import { TIME_OPTIONS } from "@/utils/time-grid";
 import { BarberPageHeader } from "./BarberAppointmentBits";
 import { useBarberWorkspace } from "./BarberWorkspaceProvider";
-
-const timeOptions = Array.from({ length: 48 }, (_, index) => {
-  const minutes = index * 30;
-  return {
-    value: `${String(Math.floor(minutes / 60)).padStart(2, "0")}:${String(minutes % 60).padStart(2, "0")}`,
-    label: toPersianDigits(
-      `${String(Math.floor(minutes / 60)).padStart(2, "0")}:${String(minutes % 60).padStart(2, "0")}`,
-    ),
-  };
-});
 
 export function BarberScheduleView() {
   const router = useRouter();
@@ -244,7 +235,7 @@ export function BarberScheduleView() {
                 <Select
                   label={copy.start}
                   value={schedule.startTime}
-                  options={timeOptions}
+                  options={TIME_OPTIONS}
                   onValueChange={(startTime) =>
                     updateDay(schedule.day, { startTime })
                   }
@@ -252,7 +243,7 @@ export function BarberScheduleView() {
                 <Select
                   label={copy.end}
                   value={schedule.endTime}
-                  options={timeOptions}
+                  options={TIME_OPTIONS}
                   onValueChange={(endTime) =>
                     updateDay(schedule.day, { endTime })
                   }

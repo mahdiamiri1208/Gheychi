@@ -179,6 +179,23 @@ describe("BookingWizard", () => {
     ).toBeNull();
   });
 
+  it("wraps long barber names in the header and selected-barber summary", async () => {
+    const database = structuredClone(useDemoDatabaseStore.getState().database);
+    const barber = database.barbers.find(
+      (candidate) => candidate.id === DEMO_IDS.barbers.arman,
+    );
+    if (!barber) throw new Error("Missing seed barber");
+    const longName = "آ".repeat(160);
+    barber.name = longName;
+    useDemoDatabaseStore.getState().replaceDatabase(database);
+    renderWizard();
+
+    await screen.findByRole("heading", { name: longName });
+    for (const element of screen.getAllByText(longName)) {
+      expect(element).toHaveClass("break-words");
+    }
+  });
+
   it("recomputes availability and asks for a new time after a booking race", async () => {
     const bookSpy = vi
       .spyOn(services.appointments, "bookCustomer")

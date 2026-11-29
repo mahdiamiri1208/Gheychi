@@ -1,8 +1,9 @@
 import { WeekDay } from "@/domain/weekday";
 
 export const APP_TIME_ZONE = "Asia/Tehran" as const;
+export const APP_UTC_OFFSET = "+03:30" as const;
 export const DEMO_TODAY = "2026-11-28" as const;
-export const DEMO_NOW = "2026-11-28T10:00:00.000+03:30" as const;
+export const DEMO_NOW = `2026-11-28T10:00:00.000${APP_UTC_OFFSET}` as const;
 export const DEMO_STORE_VERSION = 3 as const;
 
 export const appConfig = {
