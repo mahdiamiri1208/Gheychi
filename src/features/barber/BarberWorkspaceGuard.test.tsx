@@ -49,6 +49,52 @@ describe("barber route guard", () => {
     ).toBeInTheDocument();
   });
 
+  it("shows a distinct reauthentication state when the account has BARBER but the session does not", async () => {
+    const database = structuredClone(useDemoDatabaseStore.getState().database);
+    const account = database.users.find(
+      (user) => user.id === DEMO_IDS.users.customer1,
+    );
+    if (!account) throw new Error("Missing customer");
+    account.roles = [Role.CUSTOMER, Role.BARBER];
+    useDemoDatabaseStore.getState().replaceDatabase(database);
+    useSessionStore.getState().signIn(DEMO_IDS.users.customer1, Role.CUSTOMER);
+
+    render(
+      <RequireSession role="BARBER">
+        <p>فضای آرایشگر</p>
+      </RequireSession>,
+    );
+    expect(
+      await screen.findByRole("heading", { name: "ورود دوباره لازم است" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole("heading", { name: "دسترسی مجاز نیست" }),
+    ).not.toBeInTheDocument();
+  });
+
+  it("denies admin and customer sessions outside their active workspace roles", async () => {
+    useSessionStore.getState().signIn(DEMO_IDS.users.admin, Role.ADMIN);
+    const admin = render(
+      <RequireSession role="CUSTOMER">
+        <p>فضای مشتری</p>
+      </RequireSession>,
+    );
+    expect(
+      await screen.findByRole("heading", { name: "دسترسی مجاز نیست" }),
+    ).toBeInTheDocument();
+    admin.unmount();
+
+    useSessionStore.getState().signIn(DEMO_IDS.users.customer1, Role.CUSTOMER);
+    render(
+      <RequireSession role="ADMIN">
+        <p>فضای مدیریت</p>
+      </RequireSession>,
+    );
+    expect(
+      await screen.findByRole("heading", { name: "دسترسی مجاز نیست" }),
+    ).toBeInTheDocument();
+  });
+
   it("allows an active BARBER session", async () => {
     useSessionStore.getState().signIn(DEMO_IDS.users.barberArman, Role.BARBER);
     render(

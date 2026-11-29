@@ -89,6 +89,19 @@ export function BarberDashboardView() {
         }
       />
 
+      {data.services.length === 0 ? (
+        <EmptyState
+          title={copy.onboardingTitle}
+          description={copy.onboardingDescription}
+          icon={<Scissors aria-hidden="true" className="size-6" />}
+          action={
+            <Button asChild withArrow={false}>
+              <Link href={routes.barber.services}>{copy.manageServices}</Link>
+            </Button>
+          }
+        />
+      ) : null}
+
       <section
         aria-label={copy.title}
         className="grid grid-cols-2 gap-3 lg:grid-cols-3 xl:grid-cols-6"

@@ -10,6 +10,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/DropdownMenu";
 import { messages } from "@/messages/fa";
+import { cn } from "@/utils/cn";
 import type { WorkspaceOption } from "./types";
 
 const roleLabels = {
@@ -29,6 +30,7 @@ export interface WorkspaceSwitcherProps {
   activeRole: WorkspaceOption["role"];
   onSelect: (role: WorkspaceOption["role"]) => void;
   className?: string;
+  compact?: boolean;
 }
 
 export function WorkspaceSwitcher({
@@ -36,6 +38,7 @@ export function WorkspaceSwitcher({
   activeRole,
   onSelect,
   className,
+  compact = false,
 }: WorkspaceSwitcherProps) {
   return (
     <DropdownMenu>
@@ -43,10 +46,11 @@ export function WorkspaceSwitcher({
         <Button
           type="button"
           variant="outline"
-          fullWidth
+          size={compact ? "icon" : "md"}
+          fullWidth={!compact}
           withArrow={false}
           className={className}
-          aria-label={messages.components.navigation.switchWorkspace}
+          aria-label={`${messages.components.navigation.switchWorkspace}: ${roleLabels[activeRole]}`}
         >
           <span className="flex min-w-0 items-center gap-2">
             <span
@@ -58,11 +62,16 @@ export function WorkspaceSwitcher({
                 return <Icon className="size-4" />;
               })()}
             </span>
-            <span className="truncate">{roleLabels[activeRole]}</span>
+            <span className={cn("truncate", compact && "sm:hidden")}>
+              {roleLabels[activeRole]}
+            </span>
           </span>
           <ChevronsUpDown
             aria-hidden="true"
-            className="size-4 shrink-0 text-text-muted"
+            className={cn(
+              "size-4 shrink-0 text-text-muted",
+              compact && "hidden",
+            )}
           />
         </Button>
       </DropdownMenuTrigger>

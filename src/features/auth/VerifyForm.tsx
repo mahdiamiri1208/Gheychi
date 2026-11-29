@@ -23,6 +23,7 @@ import { maskPhone } from "@/utils/phone";
 import { toPersianDigits } from "@/utils/persian";
 import {
   clearAuthPhone,
+  completeVerifiedReauthentication,
   isCustomerDestination,
   readAuthPhone,
   readPostAuthDestination,
@@ -75,6 +76,9 @@ export function VerifyForm() {
     ? (database.otpChallenges.find((candidate) => candidate.phone === phone) ??
       null)
     : null;
+  const reauthenticating =
+    hydrated &&
+    new URLSearchParams(window.location.search).get("reauth") === "1";
   const [resending, setResending] = useState(false);
   const {
     control,
@@ -121,9 +125,19 @@ export function VerifyForm() {
       return;
     }
 
-    const account = signInVerifiedAccount(phone);
+    const account = reauthenticating
+      ? completeVerifiedReauthentication(phone)
+      : signInVerifiedAccount(phone);
     if (!account.ok) {
       setError("root", { message: messages.errors[account.error] });
+      return;
+    }
+
+    clearAuthPhone();
+    if (reauthenticating) {
+      const destination = readPostAuthDestination(account.value.activeRole);
+      clearReturnTo();
+      router.replace(destination);
       return;
     }
 
@@ -135,7 +149,6 @@ export function VerifyForm() {
       return;
     }
 
-    clearAuthPhone();
     if (
       !profile.value &&
       (isCustomerDestination() || account.value.activeRole === Role.CUSTOMER)
@@ -186,7 +199,9 @@ export function VerifyForm() {
           {messages.auth.verifyTitle}
         </h1>
         <p className="text-sm leading-6 text-text-muted">
-          {messages.auth.verifyDescription}
+          {reauthenticating
+            ? messages.auth.reauthenticationRequired
+            : messages.auth.verifyDescription}
         </p>
         <p className="flex flex-wrap items-center justify-center gap-1 text-sm text-text-body">
           <span>{messages.authExtra.verifyFor}</span>
@@ -200,7 +215,11 @@ export function VerifyForm() {
           variant="ghost"
           size="sm"
           withArrow={false}
-          onClick={() => router.push(routes.login)}
+          onClick={() =>
+            router.push(
+              reauthenticating ? `${routes.login}?reauth=1` : routes.login,
+            )
+          }
         >
           {messages.auth.changePhone}
         </Button>

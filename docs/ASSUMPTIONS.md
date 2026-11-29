@@ -40,7 +40,7 @@
 - `NEXT_PUBLIC_SITE_URL` defaults to `http://localhost:3000` for local canonical/OG URLs and must be set for deployment.
 - Dev tools render only in development or when `NEXT_PUBLIC_DEV_TOOLS=true`.
 - Public search supports barber names only. Location, distance, ratings, categories, and favorites are not fabricated.
-- Dashboard action-required entries are derived from real mock data, but their later-phase workflows remain placeholders.
+- Dashboard action-required entries are derived from real mock data and link to the implemented claim, historical-confirmation, no-show, and barber-application workflows.
 
 ## Phase 3 barber workspace
 
@@ -56,6 +56,22 @@
 - Schedule unsaved-change protection intercepts same-origin link clicks and page unload. Browser back-button prompting remains native browser behavior.
 - The barber profile is read-only. Default working hours are shown as profile metadata; the weekly schedule remains the availability source of truth.
 - Blocked-time reasons are private to barber workspace screens and are never included in availability projections or public seed data.
+
+## Phase 5 admin and barber onboarding
+
+- Application services require an explicit mock session. Customer list/get operations are scoped to `session.userId`; admin list/get/review operations require active `ADMIN`; submission cannot spoof another `userId`. These checks remain prototype-only and must be repeated by authenticated backend endpoints.
+- Approval is intentionally orchestrated by the existing `BarberApplicationService`, not by UI code. It reuses `createDefaultSchedules`, the canonical Saturday-first weekday enum, and `appConfig.defaultSchedule.closedDay` (Friday). Every schedule row carries the new `barberId`.
+- A newly approved barber starts with no service offerings. The prototype does not infer or copy services from another account; dashboard and service-management empty states direct the barber to create the first service.
+- Approval changes account roles but never session roles. A fresh OTP verification is the only product-flow operation that refreshes `activeSessionRoles`; the dev account switcher intentionally bypasses OTP and issues the selected account's roles for demo testing.
+- Reauthentication requests a challenge for the already verified account phone, stores the safe return target in `sessionStorage`, and completes only after `AuthService.verifyOtp` succeeds. A different account's phone is rejected without changing the current session.
+- Workspace navigation preserves the full active-role set for a reauthenticated CUSTOMER+BARBER account. The current route determines the visible workspace; switching workspaces does not silently revoke the other active role.
+- Rejection notes have no invented maximum length in the prototype; they are trimmed, must be non-empty, and are displayed to the applicant. Reviewed applications are read-only.
+- New barber and application IDs use browser-generated UUIDs. A future backend may assign IDs and slugs; UI code depends on repository/service results rather than a specific backend identifier format.
+- Persisted-only barbers are overlaid onto public discovery from the hydrated client database through `buildPublicBarberCatalog`. The dynamic `/barbers/[barberId]` route has a client fallback for those IDs and returns `noindex` metadata because the server seed repository cannot know browser-local approvals.
+- In a real backend, approval should write the barber and Friday-closed default schedule atomically, then the public barber API should feed the server-safe public repository used by `/barbers`, `/barbers/[barberId]`, `generateStaticParams`, and `sitemap.ts`. That API must omit private phone numbers and blocked-time reasons. Only backend-persisted approved barbers would be server-rendered and indexed; the local client overlay remains a prototype demo path.
+- The public discovery client island is wrapped in Suspense because it reads `useSearchParams` on a statically generated route. This prevents the loading fallback from replacing the hydrated catalog.
+- Customer-profile completion captures the post-auth destination before enabling the CUSTOMER role. This avoids a synchronous persisted-store update causing the existing-profile redirect effect to clear `returnTo` before form submission uses it.
+- Phase 5 does not change the persisted database shape, so `DEMO_STORE_VERSION` remains `3`; legacy positional schedules are still rejected/reset by the existing migration.
 
 ## Phase 4 post-booking interactions
 

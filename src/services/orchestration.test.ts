@@ -95,12 +95,19 @@ describe("application service orchestration", () => {
     );
 
     const reviewed = unwrap(
-      services.applications.review({
-        applicationId: DEMO_IDS.applications.pending,
-        decision: "APPROVED",
-        barberId: "barber-approved-test",
-        slug: "approved-test",
-      }),
+      services.applications.review(
+        {
+          applicationId: DEMO_IDS.applications.pending,
+          decision: "APPROVED",
+          barberId: "barber-approved-test",
+          slug: "approved-test",
+        },
+        {
+          userId: DEMO_IDS.users.admin,
+          activeSessionRoles: [Role.ADMIN],
+          authenticated: true,
+        },
+      ),
     );
 
     expect(reviewed.application.status).toBe(ApplicationStatus.APPROVED);

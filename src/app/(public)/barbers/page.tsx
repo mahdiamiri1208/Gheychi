@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import { messages } from "@/messages/fa";
 import { routes } from "@/config/routes";
 import { createSeedRepository } from "@/repositories/public-seed";
 import { todayHoursLabel } from "@/utils/schedule";
 import { createPublicMetadata } from "../../seo";
 import { BarberDiscovery } from "@/features/discovery/BarberDiscovery";
+import { LoadingSkeleton } from "@/components/shared/states/StateViews";
 import type { PublicBarberCardData } from "@/features/discovery/types";
 
 export const revalidate = 3600;
@@ -46,11 +48,13 @@ export default async function BarbersPage({ searchParams }: BarbersPageProps) {
           {messages.public.discoveryDescription}
         </p>
       </header>
-      <BarberDiscovery
-        key={initialQuery}
-        barbers={barbers}
-        initialQuery={initialQuery}
-      />
+      <Suspense fallback={<LoadingSkeleton variant="card" rows={3} />}>
+        <BarberDiscovery
+          key={initialQuery}
+          barbers={barbers}
+          initialQuery={initialQuery}
+        />
+      </Suspense>
     </div>
   );
 }

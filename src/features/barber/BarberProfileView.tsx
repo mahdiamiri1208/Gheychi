@@ -32,7 +32,6 @@ export function BarberProfileView() {
   const { data } = useBarberWorkspace();
   const router = useRouter();
   const session = useSessionStore((state) => state.session);
-  const switchActiveRole = useSessionStore((state) => state.switchActiveRole);
   const user = useDemoDatabaseStore((state) =>
     state.database.users.find(
       (candidate) => candidate.id === data.barber.userId,
@@ -161,10 +160,7 @@ export function BarberProfileView() {
           type="button"
           variant="outline"
           withArrow={false}
-          onClick={() => {
-            switchActiveRole(Role.CUSTOMER);
-            router.push(routes.customer.dashboard);
-          }}
+          onClick={() => router.push(routes.customer.dashboard)}
         >
           <ArrowLeftRight aria-hidden="true" className="size-4" />
           {copy.switchCustomer}

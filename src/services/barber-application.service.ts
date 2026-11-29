@@ -12,6 +12,7 @@ import {
   Role,
   type Barber,
   type BarberApplication,
+  type MockSession,
   type User,
   type WeeklySchedule,
 } from "@/domain/types";
@@ -49,6 +50,24 @@ export interface BarberApplicationReviewResult {
   schedules: WeeklySchedule[];
 }
 
+export type AdminBarberApplication = BarberApplication & {
+  applicantPhone: string;
+};
+
+function assertAdmin(session: MockSession): Result<void> {
+  return session.authenticated &&
+    session.activeSessionRoles.includes(Role.ADMIN)
+    ? ok(undefined)
+    : err("ACCESS_DENIED");
+}
+
+function assertCustomer(session: MockSession): Result<void> {
+  return session.authenticated &&
+    session.activeSessionRoles.includes(Role.CUSTOMER)
+    ? ok(undefined)
+    : err("ACCESS_DENIED");
+}
+
 function createDefaultSchedules(
   barberId: string,
   workStartTime: string,
@@ -69,24 +88,70 @@ export class BarberApplicationService {
     private readonly now: ServiceClock,
   ) {}
 
-  list(): Result<BarberApplication[]> {
-    return this.repositories.applications.list();
+  listForUser(session: MockSession): Result<BarberApplication[]> {
+    const access = assertCustomer(session);
+    if (!access.ok) return access;
+    return this.repositories.applications.listByUserId(session.userId);
   }
 
-  getById(applicationId: string): Result<BarberApplication | null> {
-    return this.repositories.applications.getById(applicationId);
+  getForUser(
+    applicationId: string,
+    session: MockSession,
+  ): Result<BarberApplication | null> {
+    const access = assertCustomer(session);
+    if (!access.ok) return access;
+    const application = this.repositories.applications.getById(applicationId);
+    if (!application.ok) return application;
+    if (application.value && application.value.userId !== session.userId) {
+      return err("ACCESS_DENIED");
+    }
+    return application;
   }
 
-  listByUserId(userId: string): Result<BarberApplication[]> {
-    return this.repositories.applications.listByUserId(userId);
+  listForAdmin(
+    session: MockSession,
+    status?: ApplicationStatus,
+  ): Result<AdminBarberApplication[]> {
+    const access = assertAdmin(session);
+    if (!access.ok) return access;
+    const applications = status
+      ? this.repositories.applications.listByStatus(status)
+      : this.repositories.applications.list();
+    if (!applications.ok) return applications;
+
+    const views: AdminBarberApplication[] = [];
+    for (const application of applications.value) {
+      const user = this.repositories.auth.findById(application.userId);
+      if (!user.ok) return user;
+      if (!user.value) return err("NOT_FOUND");
+      views.push({ ...application, applicantPhone: user.value.phone });
+    }
+    return ok(views);
   }
 
-  listByStatus(status: ApplicationStatus): Result<BarberApplication[]> {
-    return this.repositories.applications.listByStatus(status);
+  getForAdmin(
+    applicationId: string,
+    session: MockSession,
+  ): Result<AdminBarberApplication | null> {
+    const access = assertAdmin(session);
+    if (!access.ok) return access;
+    const application = this.repositories.applications.getById(applicationId);
+    if (!application.ok) return application;
+    if (!application.value) return ok(null);
+    const user = this.repositories.auth.findById(application.value.userId);
+    if (!user.ok) return user;
+    if (!user.value) return err("NOT_FOUND");
+    return ok({ ...application.value, applicantPhone: user.value.phone });
   }
 
-  submit(input: SubmitBarberApplicationInput): Result<BarberApplication> {
+  submit(
+    input: SubmitBarberApplicationInput,
+    session: MockSession,
+  ): Result<BarberApplication> {
+    const access = assertCustomer(session);
+    if (!access.ok) return access;
     if (!input.id) return err("INVALID_INPUT");
+    if (input.userId !== session.userId) return err("ACCESS_DENIED");
     const user = this.repositories.auth.findById(input.userId);
     if (!user.ok) return user;
     if (!user.value) return err("NOT_FOUND");
@@ -120,7 +185,10 @@ export class BarberApplicationService {
 
   review(
     input: ReviewBarberApplicationInput,
+    reviewer: MockSession,
   ): Result<BarberApplicationReviewResult> {
+    const access = assertAdmin(reviewer);
+    if (!access.ok) return access;
     const application = this.repositories.applications.getById(
       input.applicationId,
     );

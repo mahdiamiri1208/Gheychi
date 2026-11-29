@@ -1,5 +1,60 @@
 # Project Progress
 
+## Phase 5 — Admin & Barber Onboarding
+
+### Completed
+
+- Replaced the customer application placeholders with a validated become-a-barber form and full application history. The form requires a verified phone, a non-empty public name, 30-minute-aligned start/end times, `start < end`, and at least 30 minutes; the service blocks a second pending application and existing barbers.
+- Added scoped application service methods for customers and admins. Customer reads are ownership-checked, admin list/detail/review require an authenticated active `ADMIN` role, and non-admin or cross-user operations return `ACCESS_DENIED` without changing data.
+- Added the focused admin dashboard, filterable application table/mobile cards, and read-only application details. Pending applications support confirmation-based approval and rejection with a required visible note; reviewed applications cannot be reviewed again.
+- Approval reuses `BarberApplicationService` and its existing schedule-seeding rule: a mock barber profile is created, `BARBER` is added to account roles only, and a complete `barberId`-keyed week is seeded with the requested default hours and Friday closed. No services are created; dashboard and service pages show onboarding empty states that link to service creation.
+- Added explicit OTP reauthentication. The existing session keeps its old roles until a fresh challenge is verified; completion refreshes `activeSessionRoles` from the account, preserves `returnTo`, and activates the customer/barber workspace switcher. Barber routes show a distinct «ورود دوباره لازم است» state when the account has `BARBER` but the session does not.
+- Added a compact mobile workspace switcher for dual-role sessions and preserved all active roles while navigating between workspaces. The seeded admin remains limited to the two application-management destinations.
+- Added a persisted client-store overlay to public discovery and a persisted-only public profile fallback. Newly approved barbers appear immediately with an empty-service state and no private phone; the fallback is `noindex` until a real backend can index it.
+- Fixed authentication profile completion so a captured post-auth destination is not lost when customer-role activation redirects through the existing-profile effect.
+- Rechecked and hardened long identifiers on the outstanding Phase 4 mobile pages. Claims, reschedule, no-show response, and barber appointment list no longer risk page-level horizontal overflow at 360px.
+- Added Persian messages for all application, admin review, reauthentication, and new-barber empty states. `APPLICATION_INVALID`, `APPLICATION_ALREADY_PENDING`, `APPLICATION_ALREADY_REVIEWED`, `ALREADY_BARBER`, `ACCESS_DENIED`, and `REAUTHENTICATION_REQUIRED` are reachable and styled.
+
+### Tests added
+
+- `src/services/barber-application.service.test.ts` — verified-customer submission, invalid/unverified input, duplicate pending applications, existing-barber denial, cross-user read/review denial, non-admin list/review denial, spoofed applicant denial, admin phone projection, rejection/reapply, approval seeding, empty services, public catalog projection, and read-only reviewed records.
+- `src/features/applications/Phase5Onboarding.test.tsx` — form validation/submission, pending/existing-barber empty states, approval/rejection dialogs, visible notes, read-only review, and reauthentication start.
+- `src/features/auth/auth-flow.test.ts` / `CompleteProfileForm.test.tsx` — OTP-gated role refresh, wrong-account denial, unchanged roles before verification, `returnTo` preservation, and profile-completion resume.
+- `src/features/barber/BarberWorkspaceGuard.test.tsx` — distinct reauthentication state plus admin/customer workspace denial.
+- `src/features/discovery/BarberDiscovery.test.tsx` — approved persisted barber appears in discovery and the persisted-only public profile without exposing the private phone.
+
+### Validation
+
+- `npm run typecheck` — passed.
+- `npm run lint` — passed, including the logical-property RTL gate.
+- `npm run format:check` — passed.
+- `npm test` — passed: 38 test files, 224 tests.
+- `npm run build` — passed (32 routes generated).
+- `npm run check:production` — passed.
+- Browser golden path (development and production) — customer application → dev account switcher/admin review → approval → customer APPROVED state → barber-route reauthentication requirement → OTP verification → dual-role switcher and seeded barber dashboard → empty services guidance → public discovery and persisted profile.
+- Browser rejection path — required-note validation, persisted admin note, applicant visibility, and reapply action are covered by RTL and service tests.
+- Browser 360px structural checks — all five new pages, `/customer/claims`, `/customer/appointments/[id]/reschedule`, `/customer/appointments/[id]/no-show-response`, `/barber/appointments`, the reauthentication guard, OTP screen, public discovery/profile markup, and both review dialogs rendered with `dir=rtl`, one `h1`, and no page-level horizontal overflow.
+- Production browser checks — discovery hydrated to four barbers after approval, the persisted-only profile opened without a private phone, and real mock OTP reauthentication returned to the preserved application-history target with both roles active.
+
+### Deferred
+
+- Real backend/API authorization, SMS delivery, server-side indexing of newly approved barbers, payments, wallet/loyalty, public reviews, admin disputes, and barber-side rescheduling remain out of scope.
+- Automated Playwright coverage remains Phase 6 scope; Phase 5 used Vitest/RTL plus development and production browser smoke checks.
+
+### How to demo
+
+1. Run `npm install` and `npm run dev`, open «ابزارهای نمونه», and switch to `usr-customer-4`. The seeded `app-pending` application is already in review; `/customer/become-a-barber` shows the duplicate-blocked state.
+2. Switch to `usr-admin`, open `/admin/barber-applications/app-pending`, and approve with confirmation. The applicant receives `BARBER`, a new barber profile, and a Friday-closed weekly schedule with no services.
+3. Switch back to `usr-customer-4` with the dev account switcher. This intentionally bypasses OTP and issues all account roles; `/barber/dashboard` works, `/barber/services` shows the add-first-service guidance, and `/barbers` includes نیلوفر کریمی through the client-store overlay.
+4. For the real OTP path, reset demo data and repeat approval, sign out, then log in as `09121000004` with OTP `123456`. Open `/customer/barber-applications`, choose «ورود دوباره برای فعال‌سازی نقش», and verify the fresh OTP. The session gains both roles and the workspace switcher appears.
+5. Before reauthentication, open `/barber/dashboard` directly to see «ورود دوباره لازم است» rather than a plain 403.
+6. Rejection loop: as admin, reject a pending application and enter a note. As the applicant, open `/customer/barber-applications` to see the note and «ثبت درخواست تازه».
+7. Use «بازنشانی داده‌های نمونه» between scenarios. The persisted schema is unchanged, so the store remains version 3.
+
+### Known issues
+
+- No blocking issues. Persisted-only public profiles are client fallbacks with `noindex`; a real backend must provide server-rendered/indexable approved-barber data as described in `docs/ASSUMPTIONS.md`.
+
 ## Phase 4 — Post-booking Interactions
 
 ### Completed

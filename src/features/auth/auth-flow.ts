@@ -8,6 +8,7 @@ import {
   readBookingIntent,
   readReturnTo,
   safeReturnTo,
+  saveReturnTo,
   type BookingIntent,
 } from "@/utils/auth-intent";
 import { normalizePhone } from "@/utils/phone";
@@ -170,4 +171,60 @@ export function enableCustomerRole(userId: string): Result<User> {
     useDemoDatabaseStore.getState().replaceDatabase(database);
   }
   return ok(structuredClone(user));
+}
+
+export function beginReauthentication(returnTo: string): Result<void> {
+  const session = useSessionStore.getState().session;
+  if (!session?.authenticated) return err("UNAUTHENTICATED");
+  const destination = safePostAuthReturn(returnTo);
+  if (!destination) return err("INVALID_INPUT");
+
+  const account = services.auth.findById(session.userId);
+  if (!account.ok) return account;
+  if (!account.value) return err("NOT_FOUND");
+  if (!account.value.phoneVerified) return err("APPLICATION_INVALID");
+  if (
+    !account.value.roles.some(
+      (role) => !session.activeSessionRoles.includes(role),
+    )
+  ) {
+    return err("REAUTHENTICATION_REQUIRED");
+  }
+
+  const challenge = services.auth.requestOtp(account.value.phone);
+  if (!challenge.ok && challenge.error !== "OTP_RESEND_COOLDOWN") {
+    return challenge;
+  }
+  if (!saveAuthPhone(account.value.phone)) return err("INVALID_INPUT");
+  saveReturnTo(destination);
+  return ok(undefined);
+}
+
+export function completeVerifiedReauthentication(
+  phone: string,
+): Result<VerifiedAccount> {
+  const session = useSessionStore.getState().session;
+  if (!session?.authenticated) return err("UNAUTHENTICATED");
+
+  const account = services.auth.findByPhone(phone);
+  if (!account.ok) return account;
+  if (!account.value) return err("NOT_FOUND");
+  if (account.value.id !== session.userId) return err("ACCESS_DENIED");
+
+  useSessionStore.getState().reauthenticate();
+  const refreshedSession = useSessionStore.getState().session;
+  if (
+    !refreshedSession?.authenticated ||
+    refreshedSession.userId !== account.value.id ||
+    account.value.roles.some(
+      (role) => !refreshedSession.activeSessionRoles.includes(role),
+    )
+  ) {
+    return err("REAUTHENTICATION_REQUIRED");
+  }
+
+  return ok({
+    user: account.value,
+    activeRole: resolveActiveRole(account.value),
+  });
 }

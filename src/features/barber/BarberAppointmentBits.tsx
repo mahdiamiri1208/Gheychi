@@ -75,7 +75,10 @@ export function BarberAppointmentIdentity({
       )}
       <div className="flex flex-wrap items-center gap-2">
         <BarberOriginBadge entry={entry} />
-        <span className="text-xs text-text-muted" dir="ltr">
+        <span
+          className="max-w-full break-all text-xs text-text-muted"
+          dir="ltr"
+        >
           {toPersianDigits(appointment.id)}
         </span>
       </div>

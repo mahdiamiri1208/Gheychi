@@ -1,5 +1,10 @@
 import { err, ok, type Result } from "@/domain/result";
-import type { Barber } from "@/domain/types";
+import type {
+  Barber,
+  DemoDatabase,
+  Service,
+  WeeklySchedule,
+} from "@/domain/types";
 import { validateWorkInterval } from "@/domain/policies/shared";
 import type { PublicBarber } from "../repositories/interfaces";
 import type {
@@ -10,6 +15,26 @@ import type {
 export type BarberDefaultsPatch = Partial<
   Pick<Barber, "workStartTime" | "workEndTime" | "slug">
 >;
+
+export interface PublicBarberCatalogEntry {
+  barber: PublicBarber;
+  services: Service[];
+  schedule: WeeklySchedule[];
+}
+
+export function buildPublicBarberCatalog(
+  database: DemoDatabase,
+): PublicBarberCatalogEntry[] {
+  return database.barbers.map((barber) => ({
+    barber: toPublicBarber(barber),
+    services: database.services.filter(
+      (service) => service.barberId === barber.id,
+    ),
+    schedule: database.schedules
+      .filter((schedule) => schedule.barberId === barber.id)
+      .sort((first, second) => first.day - second.day),
+  }));
+}
 
 function toPublicBarber(barber: Barber): PublicBarber {
   return {

@@ -19,6 +19,12 @@ import { loginSchema, type LoginValues } from "./schemas";
 export function LoginForm() {
   const router = useRouter();
   const hydrated = useHydrated();
+  const reauthenticating =
+    hydrated &&
+    new URLSearchParams(window.location.search).get("reauth") === "1";
+  const verifyPath = reauthenticating
+    ? `${routes.verify}?reauth=1`
+    : routes.verify;
   const {
     control,
     handleSubmit,
@@ -49,7 +55,7 @@ export function LoginForm() {
     const result = services.auth.requestOtp(phone);
     if (!result.ok) {
       if (result.error === "OTP_RESEND_COOLDOWN" && saveAuthPhone(phone)) {
-        router.push(routes.verify);
+        router.push(verifyPath);
         return;
       }
       setError("phone", { message: messages.errors[result.error] });
@@ -61,7 +67,7 @@ export function LoginForm() {
       return;
     }
 
-    router.push(routes.verify);
+    router.push(verifyPath);
   };
 
   return (

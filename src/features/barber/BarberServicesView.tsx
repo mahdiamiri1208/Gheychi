@@ -187,7 +187,7 @@ export function BarberServicesView() {
         emptyState={
           <EmptyState
             title={copy.empty}
-            description={copy.description}
+            description={copy.emptyDescription}
             icon={<Scissors aria-hidden="true" className="size-6" />}
           />
         }

@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound } from "next/navigation";
 import { ArrowRight, Scissors } from "lucide-react";
 import { TodayHours } from "@/components/shared/TodayHours";
 import { routes } from "@/config/routes";
@@ -9,13 +8,14 @@ import { createSeedRepository } from "@/repositories/public-seed";
 import { todayHoursLabel } from "@/utils/schedule";
 import { isoInTehran } from "@/utils/time";
 import { BookingIsland } from "@/features/discovery/BookingIsland";
+import { PersistedPublicBarberProfile } from "@/features/discovery/PersistedPublicBarberProfile";
 import { PublicBarberCard } from "@/features/discovery/PublicBarberCard";
 import { JsonLd } from "../../../JsonLd";
 import { createNoindexMetadata, createPublicMetadata } from "../../../seo";
 import { createBarberStructuredData } from "../../structured-data";
 
 export const revalidate = 3600;
-export const dynamicParams = false;
+export const dynamicParams = true;
 
 interface BarberPageProps {
   params: Promise<{ barberId: string }>;
@@ -52,7 +52,13 @@ export default async function PublicBarberPage({ params }: BarberPageProps) {
   const repository = createSeedRepository();
   const barber = repository.getBarberById(barberId);
 
-  if (!barber) notFound();
+  if (!barber) {
+    return (
+      <div className="container-page py-10">
+        <PersistedPublicBarberProfile barberId={barberId} />
+      </div>
+    );
+  }
 
   const schedule = repository.listSchedules(barberId);
   const services = repository.listServices(barberId);

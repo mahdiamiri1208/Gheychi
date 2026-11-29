@@ -39,7 +39,6 @@ export function WorkspaceShell({
   const router = useRouter();
   const pathname = usePathname();
   const session = useSessionStore((state) => state.session);
-  const switchActiveRole = useSessionStore((state) => state.switchActiveRole);
   const signOut = useSessionStore((state) => state.signOut);
   const database = useDemoDatabaseStore((state) => state.database);
 
@@ -90,14 +89,21 @@ export function WorkspaceShell({
   );
   const switcher =
     workspaces.length > 1 ? (
-      <WorkspaceSwitcher
-        workspaces={workspaces}
-        activeRole={role}
-        onSelect={(nextRole) => {
-          switchActiveRole(nextRole);
-          router.push(roleHome[nextRole]);
-        }}
-      />
+      <>
+        <WorkspaceSwitcher
+          workspaces={workspaces}
+          activeRole={role}
+          onSelect={(nextRole) => router.push(roleHome[nextRole])}
+          compact
+          className="sm:hidden"
+        />
+        <WorkspaceSwitcher
+          workspaces={workspaces}
+          activeRole={role}
+          onSelect={(nextRole) => router.push(roleHome[nextRole])}
+          className="hidden sm:block"
+        />
+      </>
     ) : null;
 
   return (
@@ -126,7 +132,7 @@ export function WorkspaceShell({
           <header className="mb-5 flex items-center justify-between gap-3 rounded-3xl border border-indigo-100 bg-surface p-3 shadow-soft sm:mb-7 sm:p-4 lg:hidden">
             <Logo href={roleHome[role]} priority />
             <div className="flex min-w-0 items-center gap-2">
-              <div className="hidden sm:block">{switcher}</div>
+              {switcher}
               {accountMenu}
             </div>
           </header>

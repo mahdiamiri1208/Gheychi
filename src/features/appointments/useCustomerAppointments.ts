@@ -92,9 +92,7 @@ export function useCustomerAppointments(): CustomerAppointmentsState {
     }
     const pendingClaimCount = claimsResult.value.length;
 
-    const applicationsResult = services.applications.listByUserId(
-      session.userId,
-    );
+    const applicationsResult = services.applications.listForUser(session);
     if (!applicationsResult.ok) {
       return { status: "error", error: applicationsResult.error, retry };
     }

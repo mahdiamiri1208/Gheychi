@@ -197,7 +197,7 @@ function NoShowResponseDetails({
             </p>
             <p
               dir="ltr"
-              className="mt-1 w-fit rounded-lg bg-indigo-50 px-2 py-1 text-sm font-bold tabular-nums text-text-strong"
+              className="mt-1 w-fit max-w-full break-all rounded-lg bg-indigo-50 px-2 py-1 text-sm font-bold tabular-nums text-text-strong"
             >
               {toPersianDigits(appointment.id)}
             </p>

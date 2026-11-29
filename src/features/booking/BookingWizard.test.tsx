@@ -164,12 +164,14 @@ describe("BookingWizard", () => {
     });
     renderWizard();
 
-    await screen.findByRole("heading", {
-      name: messages.customer.booking.stepBarber,
-    });
     expect(
-      screen.getByText(messages.customer.booking.bookingRace),
+      await screen.findByText(messages.customer.booking.bookingRace),
     ).toBeTruthy();
+    expect(
+      screen.getByRole("heading", {
+        name: messages.customer.booking.stepBarber,
+      }),
+    ).toBeInTheDocument();
     expect(
       screen.queryByRole("heading", {
         name: messages.customer.booking.reviewTitle,

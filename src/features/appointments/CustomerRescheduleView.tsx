@@ -91,7 +91,7 @@ function CurrentAppointmentSummary({
       </h2>
       <dl className="grid gap-3 sm:grid-cols-2">
         <SummaryItem label={messages.components.appointment.reference}>
-          <span dir="ltr" className="tabular-nums">
+          <span dir="ltr" className="break-all tabular-nums">
             {toPersianDigits(appointment.id)}
           </span>
         </SummaryItem>

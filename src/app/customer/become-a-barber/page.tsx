@@ -1,4 +1,4 @@
-import { RoutePlaceholder } from "@/components/shared/RoutePlaceholder";
+import { BecomeABarberView } from "@/features/applications/BecomeABarberView";
 import { messages } from "@/messages/fa";
 import { createNoindexMetadata } from "../../seo";
 
@@ -7,10 +7,5 @@ export const metadata = createNoindexMetadata({
 });
 
 export default function BecomeABarberPage() {
-  return (
-    <RoutePlaceholder
-      title={messages.nav.becomeABarber}
-      description={messages.foundation.phasePlaceholderDescription}
-    />
-  );
+  return <BecomeABarberView />;
 }

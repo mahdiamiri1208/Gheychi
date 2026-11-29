@@ -1,7 +1,7 @@
 "use client";
 
 import { SearchX } from "lucide-react";
-import { useState, useTransition } from "react";
+import { useMemo, useState, useTransition } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { BarberCard } from "@/components/shared/cards/BarberAndServiceCards";
 import {
@@ -13,7 +13,11 @@ import { SearchInput } from "@/components/shared/forms/SearchInput";
 import { TodayHours } from "@/components/shared/TodayHours";
 import { messages } from "@/messages/fa";
 import { routes } from "@/config/routes";
-import { normalizeSearch } from "@/utils/schedule";
+import { buildPublicBarberCatalog } from "@/services/barber.service";
+import { useClockStore } from "@/store/clock";
+import { useDemoDatabaseStore } from "@/store/database";
+import { useHydrated } from "@/hooks/useHydrated";
+import { normalizeSearch, todayHoursLabel } from "@/utils/schedule";
 import { formatNumber } from "@/utils/persian";
 import { DiscoveryFilterButton } from "./DiscoveryFilterButton";
 import type { PublicBarberCardData } from "./types";
@@ -31,8 +35,19 @@ export function BarberDiscovery({
   const searchParams = useSearchParams();
   const [query, setQuery] = useState(initialQuery);
   const [isPending, startTransition] = useTransition();
+  const hydrated = useHydrated();
+  const database = useDemoDatabaseStore((state) => state.database);
+  const nowIso = useClockStore((state) => state.nowIso);
+  const catalog = useMemo<readonly PublicBarberCardData[]>(() => {
+    if (!hydrated) return barbers;
+    const now = new Date(nowIso);
+    return buildPublicBarberCatalog(database).map((entry) => ({
+      ...entry,
+      initialHoursLabel: todayHoursLabel(entry.schedule, now),
+    }));
+  }, [barbers, database, hydrated, nowIso]);
 
-  const filteredBarbers = barbers.filter(({ barber }) =>
+  const filteredBarbers = catalog.filter(({ barber }) =>
     normalizeSearch(barber.name).includes(normalizeSearch(query)),
   );
 

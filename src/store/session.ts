@@ -12,7 +12,6 @@ interface SessionStore {
   session: MockSession | null;
   signIn: (userId: string, activeRole?: Role) => void;
   switchAccount: (userId: string, activeRole?: Role) => void;
-  switchActiveRole: (role: Role) => void;
   reauthenticate: () => void;
   signOut: () => void;
 }
@@ -37,12 +36,6 @@ export const useSessionStore = create<SessionStore>()(
         set({ session: sessionFor(userId, activeRole) }),
       switchAccount: (userId, activeRole) =>
         set({ session: sessionFor(userId, activeRole) }),
-      switchActiveRole: (role) => {
-        const current = get().session;
-        if (!current) return;
-        const next = sessionFor(current.userId, role);
-        if (next) set({ session: next });
-      },
       reauthenticate: () => {
         const current = get().session;
         if (!current) return;

@@ -70,6 +70,7 @@ export function CompleteProfileForm() {
       return;
     }
     clearErrors();
+    const destination = readPostAuthDestination(Role.CUSTOMER);
 
     const roleResult = enableCustomerRole(account.id);
     if (!roleResult.ok) {
@@ -87,8 +88,7 @@ export function CompleteProfileForm() {
       return;
     }
 
-    useSessionStore.getState().switchActiveRole(Role.CUSTOMER);
-    const destination = readPostAuthDestination(Role.CUSTOMER);
+    useSessionStore.getState().switchAccount(account.id, Role.CUSTOMER);
     clearAuthPhone();
     clearReturnTo();
     notify({ title: messages.authExtra.profileCreated, tone: "success" });

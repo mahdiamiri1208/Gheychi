@@ -162,9 +162,7 @@ export function useCustomerDashboard(): {
       });
     }
 
-    const applicationsResult = services.applications.listByUserId(
-      session.userId,
-    );
+    const applicationsResult = services.applications.listForUser(session);
     if (!applicationsResult.ok) {
       return { status: "error", error: applicationsResult.error };
     }

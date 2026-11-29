@@ -1,4 +1,4 @@
-import { RoutePlaceholder } from "@/components/shared/RoutePlaceholder";
+import { AdminDashboardView } from "@/features/admin/AdminDashboardView";
 import { messages } from "@/messages/fa";
 import { createNoindexMetadata } from "../../seo";
 
@@ -7,10 +7,5 @@ export const metadata = createNoindexMetadata({
 });
 
 export default function AdminDashboardPage() {
-  return (
-    <RoutePlaceholder
-      title={messages.nav.adminDashboard}
-      description={messages.foundation.phasePlaceholderDescription}
-    />
-  );
+  return <AdminDashboardView />;
 }
